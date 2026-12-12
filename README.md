@@ -123,7 +123,7 @@ Save and open a new tab. A custom homepage setting alone does not replace the ne
 If your browser does not support a custom new tab URL, if NTPure does not work correctly using that setting, or if you want to use Recall, install the dedicated NTPure extension.
 
 
-1. [Download NTPure 3.3 (CRX)](extension/NTPure-3.3.crx).
+1. [Download NTPure 3.3 (CRX)](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.3.crx).
 2. Install it using your browser's extension installation feature (direct CRX installation must be supported).
 3. Open a new tab. NTPure loads automatically, with no URL or additional configuration required.
 
@@ -131,7 +131,7 @@ The extension is distributed through GitHub and is designed for compatible brows
 
 **Updating:** Install the new version over your existing NTPure extension without uninstalling. Downgrading may require uninstalling, which can erase Recall data.
 
-[Extension source ZIP](extension/NTPure-3.3-source.zip).
+[Extension source ZIP](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.3-source.zip).
 
 ## Shortcuts and folders
 
