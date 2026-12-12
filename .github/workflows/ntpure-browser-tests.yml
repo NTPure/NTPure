@@ -152,6 +152,43 @@ jobs:
                   quickAccessMode: "recall", resumePages: pages
               })""", pages)
 
+          def settle_recall(page):
+              # Cross-origin iframe coordinates move with the outer sheet animation
+              # and automatic height adjustment. Wait for actual stable geometry,
+              # not merely visibility, before injecting a touch gesture.
+              page.wait_for_function("""() => {
+                const sheet = document.querySelector('.ntpure-recall-sheet');
+                return sheet && sheet.getAnimations().every(a=>a.playState!=='running');
+              }""", timeout=5000)
+              page.evaluate("""() => new Promise((resolve,reject) => {
+                let previous='', stable=0, started=performance.now();
+                function sample(){
+                  const sheet=document.querySelector('.ntpure-recall-sheet');
+                  const frame=sheet?.querySelector('iframe');
+                  if(!frame)return reject(Error('Recall iframe disappeared'));
+                  const r=frame.getBoundingClientRect();
+                  const key=[r.x,r.y,r.width,r.height].map(n=>Math.round(n*10)).join(',');
+                  stable=key===previous?stable+1:0;
+                  previous=key;
+                  if(stable>=6)return resolve();
+                  if(performance.now()-started>3000)return reject(Error('Recall geometry remained unstable'));
+                  requestAnimationFrame(sample);
+                }
+                requestAnimationFrame(sample);
+              })""")
+
+          def trace_recall(frame):
+              frame.locator("html").evaluate("""e=>{
+                const d=e.ownerDocument;
+                d.__ciTouchTrace=[];
+                for(const type of ['pointerdown','pointerup','pointercancel','touchstart','touchend','touchcancel','click']){
+                  d.addEventListener(type,ev=>{
+                    const t=ev.target.closest?.('button');
+                    d.__ciTouchTrace.push({type, trusted:ev.isTrusted, button:t?.getAttribute('aria-label')||t?.textContent?.trim().slice(0,80)||'', target:ev.target.tagName});
+                  },true);
+                }
+              }""")
+
           def recall_tests(page, worker, width, height, theme, reduced):
               page.set_viewport_size({"width": width, "height": height})
               page.evaluate("""([theme, reduced]) => {
@@ -173,11 +210,19 @@ jobs:
               expect(github).to_be_visible()
               expect(frame.locator(".recall-pinned")).to_have_count(1)
               expect(bbc).to_have_attribute("aria-expanded", "false")
-              github.tap()
-              expect(github).to_have_attribute("aria-expanded", "true")
+              settle_recall(page)
+              trace_recall(frame)
+              print(f"Tap GitHub group in {width}x{height}, {theme}, reduced={reduced}", flush=True)
+              try:
+                  github.tap()
+                  expect(github).to_have_attribute("aria-expanded", "true")
+              except Exception:
+                  print("Recall touch event trace:", frame.locator("html").evaluate("e=>e.ownerDocument.__ciTouchTrace"), flush=True)
+                  raise
               expect(bbc).to_have_attribute("aria-expanded", "false")
               expanded = frame.locator(".recall-group-open")
               expect(expanded.locator(".recall-child")).to_have_count(2)
+              settle_recall(page)
               layout_ok(sheet)
               layout_ok(expanded)
               group_border = expanded.evaluate("e=>getComputedStyle(e).borderTopColor")
@@ -196,6 +241,7 @@ jobs:
               page.screenshot(path=str(RESULTS / f"recall-{width}x{height}-{theme}.png"))
               menu.get_by_role("button", name="Pin", exact=True).tap()
               expect(frame.locator(".recall-pinned")).to_have_count(2)
+              settle_recall(page)
               assert worker.evaluate("""async()=>Object.values(
                   (await chrome.storage.local.get("resumePages")).resumePages
               ).filter(p=>p.pinned===true).length""") == 2
