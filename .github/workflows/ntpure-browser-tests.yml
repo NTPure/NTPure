@@ -1,0 +1,258 @@
+# Save as .github/workflows/ntpure-browser-tests.yml
+# Test-only workflow; no deployments, secrets, or user data.
+name: NTPure RC26 browser tests
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ntpure-browser-tests.yml'
+      - '*.js'
+      - '*.html'
+      - '*.css'
+      - 'images/**'
+      - 'extension/NTPure-3.3-source.zip'
+
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install Playwright and Chromium
+        run: |
+          python3 -m venv /tmp/ntpure-venv
+          /tmp/ntpure-venv/bin/pip install playwright==1.62.0
+          /tmp/ntpure-venv/bin/python -m playwright install --with-deps chromium
+          /tmp/ntpure-venv/bin/python -m playwright --version
+      - name: Test exact RC26 in Chromium
+        run: |
+          cat > /tmp/ntpure_browser_tests.py <<'PYTHON'
+          """Real browser tests for NTPure RC26 using only synthetic data."""
+          import hashlib
+          import json
+          import mimetypes
+          import tempfile
+          import time
+          import zipfile
+          from pathlib import Path
+          from urllib.parse import unquote, urlsplit
+          from playwright.sync_api import sync_playwright, expect
+
+          ROOT = Path.cwd()
+          RESULTS = ROOT / "ntpure-browser-results"
+          RESULTS.mkdir(exist_ok=True)
+          HOME = "https://slim5hady68.github.io/NTPure/"
+          EXT_ID = "alneclhfofpbbhjjkahmemkojoichibj"
+          EXT_ZIP = ROOT / "extension/NTPure-3.3-source.zip"
+          HASHES = {'extension/NTPure-3.3-source.zip': 'd51d647337011259d9c05de9e8238fcfc4e7b5ea74de30d40e4e73747af7dfa0', 'groups.js': '44347fc30d50bcf45d920d32dd0029d25e9cbe07f2fb85907b2564f19fd2d8f6', 'images/bbc-icon.svg': 'eac5a1f892a98ec8cd1742e43f7a93184721b3a6480ac1cf481b282a044e617c', 'images/glass-lens.svg': '03e877e96dd3868d56ebc63ec56b7d48dd612acaff248dc8cc56ad51078e497d', 'images/greasyfork.svg': 'ca96ac274e3cb1ff5e62bcb6bf917888256b28f8147a88405cfcaa0ae14c938d', 'images/jt26ai-logo.png': 'eafc7de087b47b6d91d9586ca33d97512620c75e614195c9e0bf188fc9c1885b', 'images/ntpure-logo.png': 'ef7300c1a15480eccd102c1c56683ecdba0fe614e4f5a5e80ac27f84a268829b', 'images/ntpure-logo.svg': '37a3a0c697e673073c39d5da9b684856a723be9efdd94b45542ec9c6edc76831', 'images/ntpure-recall-logo.png': 'b33e2ee5d6172b1076a08410555cdd7d8a41de21bdd3bf83dc8acffdea1a0722', 'images/ntpure-recall-logo.svg': '7220002c1722fa6949111f288f403ce3fb9cafca230c2b5b929c8d8adadf9f0c', 'images/ntpure-sense-logo.png': '30c3aad3719d03d0c48ac7ff2bac0d141989bafebf8baa4cbe8494ca8fc2733f', 'images/ntpure-sense-logo.svg': 'cac487c92b877a0d0fbeed2dd8e5e01912a4967885e74f901fa316e629103cee', 'index.html': '0d322fe52c2ebd968bc2846f1b3d992ec638f45bdf02c3775e12d039ae7dcee6', 'menu-appearance.css': '6f4dc667ad2a4b0a146375126948a316e47dade4764e1a1150a48418f3280a80', 'menu-appearance.js': 'c9ae8c07668e0d18563a32c37a39b7a1f42838504e59781329e1b98895ca581e', 'popup.css': 'bf621dec012ea6b397270162dc45bd58fbd1468f1bf2946ff1e8356374756e8d', 'popup.js': 'a444de41c4db7803b7e448f74d937a01cb3d515e238b587286bb0747cdda6f91', 'preferences.js': '218630fc650db3068f5b255d2edb10e1e0025ee0e03c25d24c2808cd8291d21f', 'script.js': '6b719c383ae80bb4a249a5250b8f739e44bd883bce2a37cbb424eec7d63b84de', 'settings-ui.js': '199181c4a74308c46276852cb1a103d8a53d6282e0bf7029de7cdb2137f81fca', 'settings.html': 'b2cec90ab3ac9e840a89e94ded9faf7e2870c2564b164331c5bb5a635410f3c5', 'sheet.js': '8ecf4d9b286a7ff38b877c311badf0da35e453db886d60150996e0bc2432c4b9', 'storage-commit.js': '3f3cbaf959642d8a3dd23564944038c647672bc70bd750f07e72b442b9586f8c', 'style.css': '47b4ebe2132ae669b8a42753fb2dbe41fd908fb7f723245811dff9470b787fb4', 'sw.js': 'e271b647b9118ec147dcd49fece851cb34f7b213378c2b14960d296484143c77', 'themes.js': '5ac92bf8d8e393b9ef732aaadc8d54805462443a86abde09dd2f9b62248568b2', 'wallpaper.js': 'dfc1294e3f11a3f0d7d478bb12750ea562c703c5fa5e977664ab9c1b9f8bcc94'}
+
+          def verify_build():
+              wrong = []
+              for name, expected in HASHES.items():
+                  path = ROOT / name
+                  if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+                      wrong.append(name)
+              if wrong:
+                  raise AssertionError("These repository files differ from RC26; copy them from the RC26 package first: " + ", ".join(wrong))
+              print("Exact RC26 runtime files verified", flush=True)
+
+          def serve_checked_out_copy(route):
+              url = urlsplit(route.request.url)
+              if url.scheme not in ("https", "http"):
+                  route.continue_()
+                  return
+              if url.hostname == "slim5hady68.github.io" and url.path.startswith("/NTPure/"):
+                  name = unquote(url.path[len("/NTPure/"):]) or "index.html"
+                  path = (ROOT / name).resolve()
+                  if path.is_relative_to(ROOT) and path.is_file():
+                      route.fulfill(path=str(path), content_type=mimetypes.guess_type(path)[0] or "application/octet-stream")
+                  else:
+                      route.fulfill(status=404, body="Fixture file not found")
+              else:
+                  # Never visit real external websites, accounts, or favicon services.
+                  route.abort()
+
+          def layout_ok(locator):
+              assert locator.evaluate("""e => {
+                const d=e.ownerDocument.documentElement, r=e.getBoundingClientRect();
+                return r.left>=-1 && r.right<=d.clientWidth+1 &&
+                  d.scrollWidth<=d.clientWidth+1;
+              }"""), "Content overflows the viewport horizontally"
+
+          def open_settings(page):
+              t = time.monotonic()
+              page.locator("#open-settings").tap()
+              expect(page.locator("#settings-sheet")).to_have_attribute("aria-hidden", "false")
+              frame = page.frame_locator("#settings-frame")
+              expect(frame.locator("#tab-general")).to_be_visible()
+              print(f"Settings opened in {(time.monotonic()-t)*1000:.0f} ms (CI only)", flush=True)
+              layout_ok(page.locator("#settings-sheet"))
+              return frame
+
+          def close_settings(page):
+              page.locator("#close-settings").tap()
+              expect(page.locator("#settings-sheet")).to_have_attribute("aria-hidden", "true")
+              expect(page.locator("main")).not_to_have_attribute("inert", "")
+
+          def export_backup(page, frame, destination):
+              with page.expect_download() as download:
+                  frame.locator("#export-backup").tap()
+              download.value.save_as(destination)
+              return json.loads(destination.read_text())
+
+          def settings_tests(page, tmp):
+              frame = open_settings(page)
+              page.screenshot(path=str(RESULTS / "phone-settings-dark.png"))
+              light = frame.locator('[data-menu-theme-choice="light"]')
+              light.tap()
+              expect(frame.locator("html")).to_have_attribute("data-ntpure-menu-theme", "light")
+              frame.locator("#reduce-visual-effects").check()
+              expect(frame.locator("html")).to_have_attribute("data-ntpure-reduce-effects", "true")
+              page.screenshot(path=str(RESULTS / "phone-settings-light-reduced.png"))
+              frame.locator("#tab-shortcuts").tap()
+              data = export_backup(page, frame, tmp / "backup.json")
+              assert data["app"] == "NTPure"
+              assert data["menuTheme"] == "light" and data["reduceVisualEffects"] is True
+              data["menuTheme"] = "dark"
+              data["reduceVisualEffects"] = False
+              data["shortcuts"][0] = {"name": "CI test shortcut", "url": "https://example.org/test"}
+              path = tmp / "restore.json"
+              path.write_text(json.dumps(data))
+              frame.locator("#backup-file").set_input_files(path)
+              expect(frame.locator("#status")).to_contain_text("Backup restored successfully.")
+              restored = export_backup(page, frame, tmp / "reexport.json")
+              assert restored["menuTheme"] == "dark" and restored["reduceVisualEffects"] is False
+              assert restored["shortcuts"][0]["name"] == "CI test shortcut"
+              assert restored["shortcuts"][0]["url"] == "https://example.org/test"
+              close_settings(page)
+              frame = open_settings(page)
+              expect(frame.locator("html")).to_have_attribute("data-ntpure-menu-theme", "dark")
+              close_settings(page)
+              print("PASS Settings, theme/effects and backup export/restore", flush=True)
+
+          def seed_recall(worker):
+              now = int(time.time()*1000)
+              pages = {}
+              for i, (url, title) in enumerate([
+                  ("https://github.com/example/project/issues/17", "Issue 17 · GitHub"),
+                  ("https://github.com/example/project/issues/18", "Issue 18 · GitHub"),
+                  ("https://www.bbc.co.uk/news/story-one", "Story One - BBC"),
+                  ("https://www.bbc.co.uk/news/story-two", "Story Two - BBC"),
+                  ("https://example.org/old-pinned", "Old pinned fixture"),
+              ]):
+                  pages[url] = {"url": url, "title": title, "at": now-i*1000}
+              old = pages["https://example.org/old-pinned"]
+              old.update({"pinned": True, "at": now-60*86400000})
+              worker.evaluate("""pages => chrome.storage.local.set({
+                  resumeEnabled: true, resumeScroll: false,
+                  quickAccessMode: "recall", resumePages: pages
+              })""", pages)
+
+          def recall_tests(page, worker, width, height, theme, reduced):
+              page.set_viewport_size({"width": width, "height": height})
+              page.evaluate("""([theme, reduced]) => {
+                localStorage.setItem("ntpure-menu-theme",theme);
+                localStorage.setItem("ntpure-reduce-effects",String(reduced));
+                window.dispatchEvent(new Event("ntpure-menu-theme-restored"));
+              }""", [theme, reduced])
+              seed_recall(worker)
+              trigger = page.locator("#open-settings")
+              expect(trigger).to_have_attribute("aria-label", "Open Recall")
+              trigger.tap()
+              sheet = page.locator(".ntpure-recall-sheet")
+              expect(sheet).to_be_visible()
+              frame = page.frame_locator(".ntpure-recall-sheet iframe")
+              expect(frame.locator("html")).to_have_attribute("data-ntpure-menu-theme", theme)
+              expect(frame.locator("html")).to_have_attribute("data-ntpure-reduce-effects", str(reduced).lower())
+              github = frame.get_by_role("button", name="GitHub, 2 pages", exact=True)
+              bbc = frame.get_by_role("button", name="BBC, 2 pages", exact=True)
+              expect(github).to_be_visible()
+              expect(frame.locator(".recall-pinned")).to_have_count(1)
+              expect(bbc).to_have_attribute("aria-expanded", "false")
+              github.tap()
+              expect(github).to_have_attribute("aria-expanded", "true")
+              expect(bbc).to_have_attribute("aria-expanded", "false")
+              expanded = frame.locator(".recall-group-open")
+              expect(expanded.locator(".recall-child")).to_have_count(2)
+              layout_ok(sheet)
+              layout_ok(expanded)
+              group_border = expanded.evaluate("e=>getComputedStyle(e).borderTopColor")
+              more = expanded.locator(".recall-more").first
+              # The selected card must remain visible and the floating menu must not alter grid size.
+              more.tap()
+              menu = frame.locator(".recall-action-menu")
+              expect(menu).to_be_visible()
+              expect(frame.locator(".recall-page-card.recall-action-active")).to_have_count(1)
+              assert menu.evaluate("e=>getComputedStyle(e).borderTopColor") == group_border
+              layout_ok(menu)
+              assert menu.evaluate("""e=> {
+                  const r=e.getBoundingClientRect();
+                  return r.top>=-1 && r.bottom<=e.ownerDocument.documentElement.clientHeight+1;
+              }"""), "Recall actions menu off-screen"
+              page.screenshot(path=str(RESULTS / f"recall-{width}x{height}-{theme}.png"))
+              menu.get_by_role("button", name="Pin", exact=True).tap()
+              expect(frame.locator(".recall-pinned")).to_have_count(2)
+              assert worker.evaluate("""async()=>Object.values(
+                  (await chrome.storage.local.get("resumePages")).resumePages
+              ).filter(p=>p.pinned===true).length""") == 2
+              frame.locator("#close-dashboard").tap()
+              expect(sheet).to_have_count(0)
+              print(f"PASS Recall {width}x{height}, {theme}, reduced={reduced}", flush=True)
+
+          def main():
+              verify_build()
+              with tempfile.TemporaryDirectory() as directory:
+                  tmp = Path(directory)
+                  ext = tmp / "extension"
+                  with zipfile.ZipFile(EXT_ZIP) as z:
+                      z.extractall(ext)
+                  with sync_playwright() as p:
+                      context = p.chromium.launch_persistent_context(
+                          str(tmp / "profile"), channel="chromium", headless=True,
+                          args=["--disable-extensions-except="+str(ext), "--load-extension="+str(ext)],
+                          viewport={"width":393,"height":852}, device_scale_factor=2,
+                          is_mobile=True, has_touch=True, accept_downloads=True,
+                      )
+                      try:
+                          context.route("**/*", serve_checked_out_copy)
+                          worker = context.service_workers[0] if context.service_workers else context.wait_for_event("serviceworker", timeout=15000)
+                          assert worker.url.startswith(f"chrome-extension://{EXT_ID}/"), worker.url
+                          assert worker.evaluate("chrome.runtime.getManifest().version") == "3.3.0.22"
+                          print("PASS Chromium launched and exact NTPure extension active", flush=True)
+                          print(f"Extension worker: {worker.url}", flush=True)
+                          worker.evaluate("()=>chrome.storage.local.clear()")
+                          page = context.new_page()
+                          page.on("dialog", lambda dialog: dialog.accept())
+                          page.goto(HOME, wait_until="domcontentloaded")
+                          expect(page.locator("#shortcuts")).to_be_visible()
+                          settings_tests(page, tmp)
+                          for width, height in [(393,852),(800,1280),(1280,800)]:
+                              for theme, reduced in [("dark", False),("light",True)]:
+                                  recall_tests(page,worker,width,height,theme,reduced)
+                          print("PASS All scheduled real Chromium checks", flush=True)
+                      except Exception:
+                          for i, page in enumerate(context.pages):
+                              try:
+                                  page.screenshot(path=str(RESULTS / f"failure-{i}.png"),timeout=5000)
+                              except Exception:
+                                  pass
+                          raise
+                      finally:
+                          context.close()
+
+          if __name__ == "__main__":
+              main()
+          PYTHON
+          /tmp/ntpure-venv/bin/python /tmp/ntpure_browser_tests.py
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ntpure-rc26-browser-results
+          path: ntpure-browser-results/
+          if-no-files-found: ignore
+          retention-days: 7
