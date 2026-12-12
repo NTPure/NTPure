@@ -9,7 +9,7 @@ function normalizeNtpPreferences(saved) {
     gridColumns: [4,5,6].includes(Number(saved.gridColumns)) ? Number(saved.gridColumns) : 4,
     gridRows: [1,2,3].includes(Number(saved.gridRows)) ? Number(saved.gridRows) : 2,
     gridBottomPosition: Number.isFinite(Number(saved.gridBottomPosition)) && Number(saved.gridBottomPosition)>=25 && Number(saved.gridBottomPosition)<=80 ? Number(saved.gridBottomPosition) : 80,
-    iconSize: ({small:38,medium:46,large:56}[saved.iconSize] || (Number(saved.iconSize)>=30 && Number(saved.iconSize)<=90 ? Number(saved.iconSize) : 46)),
+    iconSize: ((Object.hasOwn({small:38,medium:46,large:56},saved.iconSize)?{small:38,medium:46,large:56}[saved.iconSize]:0) || (Number(saved.iconSize)>=30 && Number(saved.iconSize)<=90 ? Number(saved.iconSize) : 46)),
     showLabels: typeof saved.showLabels === "boolean" ? saved.showLabels : true,
     glassSmoke: Math.max(0,Math.min(70,Number(saved.glassSmoke??25)||0)),
     glassShine: /^#[0-9a-f]{6}$/i.test(saved.glassShine||"") ? saved.glassShine : "#dce3eb",

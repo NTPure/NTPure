@@ -617,3 +617,5 @@ html:has(body.grouped-layout){overscroll-behavior-y:contain;}
   body:not(.grouped-layout) .shortcuts{position:relative;inset:auto;max-height:none;overflow:visible;margin:auto auto 0;padding:0;gap:min(var(--gap-y,18px),12px) var(--gap-x,4px);}
   body:not(.grouped-layout) .shortcuts .slot{min-height:0;touch-action:pan-y!important;}
 }
+
+#ntpure-local-notice{position:fixed;bottom:60px;left:50%;transform:translateX(-50%);max-width:90%;width:max-content;padding:12px 16px;background:var(--aux-field,#101827);color:var(--aux-ink,#f2f2f2);border:1px solid var(--aux-line,#5378a8);border-radius:10px;z-index:10030;font:14px system-ui}

@@ -49,7 +49,7 @@ button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px soli
 .wallpaper-upload-label input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .wallpaper-dim-label{display:flex;justify-content:space-between;color:var(--muted);margin-top:9px;font-size:12px}
 #wallpaper-status,#status{font-size:12px;color:#8de5ad;margin:5px 0}
-#status.error{color:#ff8989}
+#status.error{color:#ff8989}#general-status{font-size:12px;color:var(--ink);border:1px solid #a74c52;border-radius:8px;padding:8px;margin:0 0 8px}
 .shortcut-management p,.backup>p:not(#status){color:var(--muted);font-size:12px;line-height:1.4}
 .backup{border:0}
 .backup button{margin-top:8px}
@@ -145,13 +145,13 @@ body.panel-mode .backup>p:not(#status){display:block;margin:0 0 8px}
 .group-add-row button{flex:0 0 auto;width:auto;min-height:36px;padding:6px 9px;margin:0}
 .group-setting-row button{display:grid;place-items:center;flex:0 0 36px;width:36px;min-height:36px;margin:0;padding:0;font-size:23px;font-weight:600;line-height:1;color:#f2f2f2}
 #group-options .grid-layout-hint{line-height:1.4}
-</style><link rel="stylesheet" href="menu-appearance.css?v=330rc15"><script src="menu-appearance.js?v=330r13" defer></script><script>if(new URLSearchParams(location.search).has("panel"))document.addEventListener("DOMContentLoaded",()=>document.body.classList.add("panel-mode"));</script><script src="groups.js?v=330r12" defer></script><script src="preferences.js?v=330r12" defer></script><script src="storage-commit.js?v=330r12" defer></script><script src="popup.js?v=330r14" defer></script><script src="settings-ui.js?v=330r12" defer></script><script src="wallpaper.js?v=330r12" defer></script><script src="themes.js?v=330r14" defer></script></head><body>
+</style><link rel="stylesheet" href="menu-appearance.css?v=330rc22"><script src="menu-appearance.js?v=330rc22" defer></script><script>if(new URLSearchParams(location.search).has("panel"))document.addEventListener("DOMContentLoaded",()=>document.body.classList.add("panel-mode"));</script><script src="groups.js?v=330rc22" defer></script><script src="preferences.js?v=330rc22" defer></script><script src="storage-commit.js?v=330rc22" defer></script><script src="popup.js?v=330rc22" defer></script><script src="settings-ui.js?v=330rc22" defer></script><script src="wallpaper.js?v=330rc22" defer></script><script src="themes.js?v=330rc22" defer></script></head><body>
   
   <header>
-    <img src="images/ntpure-logo.svg?v=330r12" width="32" height="32" alt="NTPure">
+    <img src="images/ntpure-logo.svg?v=330rc22" width="32" height="32" alt="NTPure">
     
   </header>
-<nav class="settings-tabs" role="tablist" aria-label="Settings pages"><button type="button" id="tab-general" role="tab" aria-controls="page-general" aria-selected="true">General</button><button type="button" id="tab-shortcuts" role="tab" aria-controls="page-shortcuts" aria-selected="false" tabindex="-1">Shortcuts</button><button type="button" id="tab-sense" role="tab" aria-controls="page-sense" aria-selected="false" tabindex="-1" hidden><img class="sense-tab-logo" src="images/ntpure-sense-logo.svg?v=330r12" alt="" aria-hidden="true"><span>Sense</span></button></nav>
+<nav class="settings-tabs" role="tablist" aria-label="Settings pages"><button type="button" id="tab-general" role="tab" aria-controls="page-general" aria-selected="true">General</button><button type="button" id="tab-shortcuts" role="tab" aria-controls="page-shortcuts" aria-selected="false" tabindex="-1">Shortcuts</button><button type="button" id="tab-sense" role="tab" aria-controls="page-sense" aria-selected="false" tabindex="-1" hidden><img class="sense-tab-logo" src="images/ntpure-sense-logo.svg?v=330rc22" alt="" aria-hidden="true"><span>Sense</span></button></nav>
 <div class="settings-pages"><div id="page-shortcuts" role="tabpanel" aria-labelledby="tab-shortcuts" hidden><section class="display-options">
     
     <details class="grid-layout-details" id="grid-layout-details">
@@ -195,7 +195,7 @@ body.panel-mode .backup>p:not(#status){display:block;margin:0 0 8px}
     </div>
     <input id="backup-file" type="file" accept="application/json,.json" hidden>
   </section>
-</div><div id="page-general" role="tabpanel" aria-labelledby="tab-general">  <section class="wallpaper-options">
+</div><div id="page-general" role="tabpanel" aria-labelledby="tab-general"><p id="general-status" role="status" hidden></p>  <section class="wallpaper-options">
     <h2>Background</h2>
     <div class="wallpaper-actions">
       <label id="upload-wallpaper" class="secondary wallpaper-upload-label">Upload wallpaper<input id="wallpaper-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
@@ -205,7 +205,7 @@ body.panel-mode .backup>p:not(#status){display:block;margin:0 0 8px}
     <div class="background-tools"><div class="setting-row colour-row"><label for="backgroundColor">Background colour</label><input id="backgroundColor" type="color" value="#000000"></div><button type="button" id="adjust-wallpaper" class="secondary" disabled>Adjust wallpaper</button></div>
     <p id="wallpaper-status" role="status" aria-live="polite"></p>
   </section>
-  <section class="theme-presets"><details class="grid-layout-details"><summary><span class="grid-heading"><b>Themes</b><small>Save and switch appearances</small></span><svg class="dropdown-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="grid-inner theme-controls"><details class="grid-layout-details icon-choice-details theme-picker"><summary><span class="grid-heading"><b>Saved theme</b><small id="theme-selected-label">Choose a saved theme</small></span><svg class="dropdown-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="grid-inner" id="theme-choices"></div></details><div hidden><select id="theme-select" aria-label="Saved theme"><option value="">Choose a saved theme</option></select></div><input id="theme-name" maxlength="40" placeholder="Theme name" aria-label="Theme name"><div class="theme-actions"><button id="theme-save" class="secondary">Save current</button><button id="theme-apply" class="secondary">Apply</button><button id="theme-rename" class="secondary">Rename</button><button id="theme-delete" class="secondary">Delete</button></div><small id="theme-status" role="status"></small></div></details></section>
+  <section class="theme-presets"><details class="grid-layout-details"><summary><span class="grid-heading"><b>Themes</b><small>Save grid and wallpaper styles</small></span><svg class="dropdown-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="grid-inner theme-controls"><small class="grid-layout-hint">Themes change grid, icon, wallpaper and settings icon appearance. Clock, menus and accessibility preferences stay as they are.</small><details class="grid-layout-details icon-choice-details theme-picker"><summary><span class="grid-heading"><b>Saved theme</b><small id="theme-selected-label">Choose a saved theme</small></span><svg class="dropdown-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="grid-inner" id="theme-choices"></div></details><div hidden><select id="theme-select" aria-label="Saved theme"><option value="">Choose a saved theme</option></select></div><input id="theme-name" maxlength="40" placeholder="Theme name" aria-label="Theme name"><div class="theme-actions"><button id="theme-save" class="secondary">Save current</button><button id="theme-apply" class="secondary">Apply</button><button id="theme-rename" class="secondary">Rename</button><button id="theme-delete" class="secondary">Delete</button></div><small id="theme-status" role="status"></small></div></details></section>
   <section class="clock-section">
     <div class="setting-row"><div><strong>Clock and date</strong><small>Show on your New Tab page</small></div>
     <label class="switch"><input id="show-clock" type="checkbox"><span></span></label></div>

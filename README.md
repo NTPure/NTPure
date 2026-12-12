@@ -20,10 +20,12 @@ No built-in search bar, unnecessary widgets or mandatory browsing tracking. Just
 - **Responsive layouts:** Improved layouts and controls for conventional tablets and desktop displays.
 - **Enhanced Recall:** Pin important pages indefinitely, remove individual entries or save them directly as shortcuts.
 - **Menu appearance:** Optional light and dark menus, independent of the homepage background.
-- **Refined interface:** Improved controls, spacing and menu consistency.
+- **Refined interface:** Consistent controls, spacing, menu readability and optional reduced visual effects.
+- **Folder management:** Dissolve a folder in one step, with automatic collapse when only one shortcut remains.
+- **Saved themes and backup:** Switch home appearances independently, with safer restoration of larger wallpapers.
 - **Under-the-hood optimisation:** More efficient image processing, cache management and Recall operations.
 
-Some screenshots show the earlier layout.
+Screenshots are illustrative and may show an earlier 3.3 candidate layout; the current controls, labels and Recall action menu may differ.
 
 ## Optional grouped shortcuts
 
@@ -40,7 +42,7 @@ Recall is an optional feature of the NTPure extension designed to make returning
 - **Find the right page:** Compact page titles and available product colour or size labels help distinguish similar pages. Common tracking-only URL variations are consolidated while meaningful page variants are retained.
 - **Resume without unnecessary tabs:** Return to an existing matching tab when available, or reopen the saved page if it has been closed.
 - **Remember reading position:** An additional opt-in setting remembers scroll positions and attempts to restore them when you return. A dedicated icon identifies pages with a saved position. Supported product pages can also supply selected colour and size labels.
-- **Quick and uncluttered:** All remembered website groups appear automatically, most recent first, in a scrollable two-column layout.
+- **Quick and uncluttered:** All remembered website groups appear automatically, most recent first, in a scrollable, responsive layout with two columns on phones and more on wider screens.
 
 Whether you are reading an article, comparing products or switching between tasks, Recall helps you find your way back without manually maintaining a reading list.
 
@@ -77,7 +79,7 @@ Recall is off by default on a fresh installation. It operates locally and exclud
 
 ## Lightweight by design
 
-NTPure uses event-driven processing with no continuous background polling. On a Google Pixel 7 Pro running BareBrowser, testing observed a memory footprint of approximately **45 MB when the extension’s service worker was active**. The worker can suspend when idle. Actual memory usage varies with browsing activity, browser and device.
+NTPure uses event-driven processing with no continuous background polling. On a Google Pixel 7 Pro running BareBrowser, earlier-version testing observed a memory footprint of approximately **45 MB when the extension’s service worker was active**. This figure has not been remeasured for the current release candidate. The worker can suspend when idle. Actual memory usage varies with browsing activity, browser and device.
 
 ## Features
 
@@ -123,8 +125,8 @@ The extension is distributed through GitHub and is designed for compatible brows
 
 - **Add:** Tap an empty **+** slot, choose Shortcut, enter a name and URL, then save.
 - **Edit or remove:** Open Settings → **Edit shortcuts**, then tap a shortcut. Tap **Done** when finished.
-- **Rearrange:** Press and hold a shortcut or folder, drag it to another position and release.
-- **Create a folder:** Tap an empty slot, choose Folder and enter a name. Open the folder and use its management controls to add or move shortcuts into it. Empty a folder before deleting it. Alternatively, long-press and drag a shortcut onto a folder or another shortcut, wait for the highlight, then release. Drag within an open folder to reorder, or outside it onto an empty visible grid slot to move out.
+- **Rearrange (Standard grid):** Press and hold a shortcut or folder, drag it to another position and release. In Grouped layout, use the shortcut editor to change its group.
+- **Create a folder:** Tap an empty slot, choose Folder and enter a name. Open the folder and use its management controls to add or move shortcuts into it. Choose **Manage folder → Dissolve folder** to return all items to available grid slots; if there is not enough space, nothing is changed. Moving or removing an item automatically converts a one-item folder back into a shortcut. Alternatively, long-press and drag a shortcut onto a folder or another shortcut, wait for the highlight, then release. Drag within an open folder to reorder, or outside it onto an empty visible grid slot to move out.
 - **Switch pages:** Swipe horizontally or tap the page indicator dots. The dots are hidden when fewer than two pages contain shortcuts or folders; empty pages remain accessible by swiping.
 
 ## Personalise your layout
@@ -155,13 +157,13 @@ Uploading a wallpaper opens the adjustment screen automatically. To reposition a
 - **Wallpaper dimming** adjusts darkness from 0–90% with a live preview.
 - **Save** commits the wallpaper and all adjustments; **Cancel** restores the previous wallpaper or solid background, even when uploading a new image.
 
-Available browser storage determines how much image data can be saved.
+Available browser storage determines how much image data can be saved. The original photo is kept when storage permits; otherwise NTPure tries a smaller image. The safety limits are approximately 24 MiB per uploaded photo and 100 megapixels.
 
 ## Backup and privacy
 
-Use **Export backup** in Settings → Shortcuts to save a JSON file containing your shortcuts, folders, pages, uploaded images and preferences. Select **Restore backup** to import it. Restoring replaces your current configuration, so export a backup first if needed. Backups include the active menu appearance and Reduce visual effects preference. If a storage write fails, NTPure attempts to restore the previous configuration and reports whether rollback succeeded.
+Use **Export backup** in Settings → Shortcuts to save a JSON file containing your shortcuts, folders, pages, uploaded images and preferences. Select **Restore backup** to import it. Restoring replaces your current configuration, so export a backup first if needed. Backups include the active menu appearance and Reduce visual effects preference. Restore validates saved images before changing your configuration; backups up to 256 MiB are supported. Saved themes are independent of clock, menu and accessibility preferences. If a storage write fails, NTPure attempts to restore the previous configuration and reports whether rollback succeeded.
 
-NTPure stores your configuration locally using browser storage. Your personal shortcut configuration is not uploaded to GitHub. Website favicons may be fetched from Kiwi Browser's logo service or Google's fallback favicon service, or directly from the shortcut website. Clearing site data can remove your configuration; keep a backup before changing browsers or clearing data. Saved themes, including their wallpapers, are included in new JSON backups. Restoring a new backup replaces the saved theme collection; older backups leave existing themes intact. Recall pages and reading positions are separate from website backups. The extension stores these locally and does not upload them. Recall may retain private information contained in page titles or URLs; common sensitive destinations are excluded, but not every sensitive page can be identified. Disable Recall to clear its saved data. See the [privacy policy](PRIVACY.md) for details.
+NTPure stores your configuration locally using browser storage. Your personal shortcut configuration is not uploaded to GitHub. Website favicons may be fetched from Kiwi Browser's logo service or Google's fallback favicon service, or directly from the shortcut website. Clearing site data can remove your configuration; keep a backup before changing browsers or clearing data. Saved themes, including their wallpapers, are included in new JSON backups. Restoring a new backup replaces the saved theme collection; older backups leave existing themes intact. Recall pages and reading positions are separate from website backups. The extension stores these locally and does not upload them. Pinned pages do not expire; finite browser storage may require you to remove saved pages. NTPure never silently evicts pins to free space. Recall may retain private information contained in page titles or URLs; common sensitive destinations are excluded, but not every sensitive page can be identified. Disable Recall to clear its saved data. See the [privacy policy](PRIVACY.md) for details.
 
 ## Licence
 

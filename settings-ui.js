@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     nav.style.setProperty('--tab-count',String(tabs.length));nav.style.setProperty('--tab-index',String(index));
     const panel=document.getElementById(tab.getAttribute('aria-controls'));
-    if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)panel.animate?.([{opacity:.35,transform:`translateX(${all.indexOf(tab)>previous?22:-22}px)`},{opacity:1,transform:'translateX(0)'}],{duration:180,easing:'ease-out'});
+    if(animate&&document.documentElement.dataset.ntpureReduceEffects!=='true'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)panel.animate?.([{opacity:.35,transform:`translateX(${all.indexOf(tab)>previous?22:-22}px)`},{opacity:1,transform:'translateX(0)'}],{duration:180,easing:'ease-out'});
     if(animate)window.scrollTo(0,0);
   }
   all.forEach(tab=>{
@@ -108,4 +108,14 @@ document.addEventListener('DOMContentLoaded',()=>{
   setTimeout(()=>{if(probe){probe.remove();probe=null;}},8000);
  }
  mount();
+});
+
+// Escape in the same-origin settings iframe dismisses its topmost disclosure,
+ // or asks the verified host to close the sheet.
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||e.defaultPrevented||parent===window)return;
+ const disclosure=e.target.closest?.('details[open]');
+ if(disclosure){disclosure.open=false;disclosure.querySelector('summary')?.focus();}
+ else parent.postMessage({type:'ntpure-dismiss-settings'},location.origin);
+ e.preventDefault();
 });

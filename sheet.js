@@ -18,13 +18,13 @@
       panel.inert = false;
       panel.setAttribute('aria-hidden','false');
       requestAnimationFrame(() => { if (open) panel.classList.add('is-open'); });
-      closeButton.focus({preventScroll:true});
+      window.NTPureLayers?.enter(panel,closeButton,()=>setOpen(false));
     } else {
       panel.classList.remove('is-open');
       backdrop.hidden = true;
       panel.inert = true;
       panel.setAttribute('aria-hidden','true');
-      trigger.focus({preventScroll:true});
+      window.NTPureLayers?.leave(panel);
     }
     trigger.setAttribute('aria-expanded',String(value));
   }
@@ -37,7 +37,7 @@
         else event.source.postMessage({type:'ntpure-wallpaper-result',status:'error'},location.origin);
       });
     }
-    if (event.data?.type === 'ntpam-edit-shortcuts') setOpen(false);
+    if (event.data?.type === 'ntpam-edit-shortcuts'||event.data?.type === 'ntpure-dismiss-settings') setOpen(false);
     if (event.data?.type === 'ntpam-wallpaper-updated') {
       window.applyNtpWallpaper?.();
     }
@@ -52,5 +52,5 @@
   trigger.addEventListener('click',() => setOpen(true));
   closeButton.addEventListener('click',() => setOpen(false));
   backdrop.addEventListener('click',() => setOpen(false));
-  document.addEventListener('keydown',e => { if (e.key === 'Escape' && open) setOpen(false); });
+
 })();

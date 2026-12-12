@@ -10,15 +10,34 @@ const status = document.getElementById("status");
 function readPreferences() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch {}
-  return normalizeNtpPreferences(saved);
+  return normalizeNtpPreferences({...saved,...pendingPrefs});
 }
-function savePreference(key, value) {
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify({...readPreferences(), [key]:value}));
-  setStatus("Display preference saved.");
+// Coalesce range/color events to one write per animation frame; keep the latest
+// draft available to controls and flush before export, hide or a discrete change.
+let pendingPrefs={}, preferenceFrame=0;
+function flushPreferences(){
+  if(preferenceFrame)cancelAnimationFrame(preferenceFrame);preferenceFrame=0;
+  const changes=pendingPrefs;pendingPrefs={};
+  if(!Object.keys(changes).length)return true;
+  try{
+    const before=readPreferences(),next=normalizeNtpPreferences({...before,...changes});
+    if(JSON.stringify(before)!==JSON.stringify(next))ntpWriteWithCacheRetry(localStorage,SETTINGS_KEY,JSON.stringify(next));
+    setStatus("Display preference saved.");return true;
+  }catch{
+    syncAllPreferences();setStatus("Unable to save preference. Free browser storage and try again.",true);return false;
+  }
 }
+function savePreference(key,value,continuous=false){
+  pendingPrefs[key]=value;
+  if(continuous){if(!preferenceFrame)preferenceFrame=requestAnimationFrame(flushPreferences);return true;}
+  return flushPreferences();
+}
+window.addEventListener("pagehide",flushPreferences);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)flushPreferences();});
 function setStatus(message, isError = false) {
   status.textContent = message;
   status.classList.toggle("error", isError);
+  const general=document.getElementById("general-status");if(general){general.hidden=!isError;general.textContent=isError?message:"";}
 }
 showClock.checked = readPreferences().showClock;
 function syncClockOptions(){document.getElementById('clock-options').hidden=!showClock.checked;}
@@ -34,12 +53,12 @@ function updateColumnButtons(value) {
 const rowButtons = [...document.querySelectorAll('[data-rows]')];
 function updateRowButtons(value) { rowButtons.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.rows)===Number(value)))); }
 updateRowButtons(readPreferences().gridRows);
-rowButtons.forEach(b=>b.addEventListener('click',()=>{const value=Number(b.dataset.rows);savePreference('gridRows',value);updateRowButtons(value);}));
+rowButtons.forEach(b=>b.addEventListener('click',()=>{const value=Number(b.dataset.rows);if(savePreference('gridRows',value))updateRowButtons(value);}));
 const positionSlider=document.getElementById('grid-position');
 const positionOutput=document.getElementById('grid-position-value');
 function syncPosition(value){positionSlider.value=value;positionOutput.textContent=value===80?'Bottom':value<45?'Higher':'Raised';}
 syncPosition(readPreferences().gridBottomPosition);
-positionSlider.addEventListener('input',()=>{syncPosition(Number(positionSlider.value));savePreference('gridBottomPosition',Number(positionSlider.value));});
+positionSlider.addEventListener('input',()=>{syncPosition(Number(positionSlider.value));savePreference('gridBottomPosition',Number(positionSlider.value),true);});
 const iconSizeSelect = document.getElementById("icon-size");
 const labelsToggle = document.getElementById("show-labels");
 const iconStyleSelect = document.getElementById("icon-style");
@@ -51,10 +70,9 @@ syncIconSize(readPreferences().iconSize);
 labelsToggle.checked = readPreferences().showLabels;
 columnButtons.forEach(button => button.addEventListener("click", () => {
   const columns = Number(button.dataset.columns);
-  savePreference("gridColumns", columns);
-  updateColumnButtons(columns);
+  if(savePreference("gridColumns", columns))updateColumnButtons(columns);
 }));
-iconSizeSelect.addEventListener("input", () => {const n=Number(iconSizeSelect.value);syncIconSize(n);savePreference("iconSize",n);});
+iconSizeSelect.addEventListener("input", () => {const n=Number(iconSizeSelect.value);syncIconSize(n);savePreference("iconSize",n,true);});
 labelsToggle.addEventListener("change", () => savePreference("showLabels", labelsToggle.checked));
 function readSites() {
   try {
@@ -65,11 +83,12 @@ function readSites() {
 }
 let backupBusy=false;
 async function exportBackup() {
-  if(backupBusy)return;backupBusy=true;
+  if(backupBusy||NTPureThemes.busy||!flushPreferences())return;backupBusy=true;
   try {
   const backup = { app: "NTPure", backupVersion: 3, exportedAt: new Date().toISOString(), shortcuts: readSites(), preferences: readPreferences(), menuTheme: localStorage.getItem("ntpure-menu-theme")==="light"?"light":"dark", reduceVisualEffects: localStorage.getItem("ntpure-reduce-effects")==="true", wallpaper: JSON.parse(localStorage.getItem(WALLPAPER_KEY) || "null") };
   backup.themes = await NTPureThemes.all();
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+  if(blob.size>NTPURE_MAX_BACKUP_BYTES)throw Error("Backup is too large to restore safely. Remove unused saved themes before exporting.");
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -82,7 +101,7 @@ async function exportBackup() {
 document.getElementById("export-backup").addEventListener("click", exportBackup);
 document.getElementById("choose-backup").addEventListener("click", () => { backupInput.value = ""; backupInput.click(); });
 function validateBackup(data) {
-  if (!data || !["NTPure", "NTP-Am"].includes(data.app) || ![1,2,3].includes(data.backupVersion) || !Array.isArray(data.shortcuts) || ![8, 10, 12, 18, 90].includes(data.shortcuts.length)) throw new Error("This is not a valid NTPure or NTP-Am backup.");
+  if (!data || !["NTPure", "NTP-Am"].includes(data.app) || ![1,2,3].includes(data.backupVersion) || !Array.isArray(data.shortcuts) || (data.shortcuts.length<8||data.shortcuts.length>90)) throw new Error("This is not a valid NTPure or NTP-Am backup.");
   const validateSite = (site, allowFolder=true) => {
     if (site === null) return null;
     if(allowFolder && site?.type === "folder" && typeof site.name === "string" && Array.isArray(site.items) && site.items.length<=24 && site.items.every(x=>x && x.type!=="folder")) return {type:"folder",name:site.name.slice(0,30),...NTPureGroups.id(site),items:site.items.map(x=>validateSite(x,false))};
@@ -91,7 +110,7 @@ function validateBackup(data) {
     if (!["http:", "https:"].includes(url.protocol) || !url.hostname.includes(".")) throw new Error("The backup contains an invalid website address.");
     const custom = {};
     if (site.iconData !== undefined) {
-      if (typeof site.iconData !== "string" || site.iconData.length > 150000 || !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(site.iconData)) throw new Error("Invalid uploaded icon in backup.");
+      if (!ntpIsImageData(site.iconData,150000)) throw new Error("Invalid uploaded icon in backup.");
       custom.iconData = site.iconData;
     } else if (site.iconUrl !== undefined) {
       if (typeof site.iconUrl !== "string") throw new Error("Invalid icon URL in backup.");
@@ -106,7 +125,7 @@ function validateBackup(data) {
   const preferences = normalizeNtpPreferences(data.preferences);
   function validateWallpaper(w) {
     if(w==null)return null;
-    if (typeof w !== 'object' || typeof w.image !== 'string' || w.image.length>4300000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(w.image) || !Number.isFinite(Number(w.darkness)) || Number(w.darkness)<0 || Number(w.darkness)>90) throw new Error('Invalid wallpaper in backup.');
+    if (typeof w !== 'object' || !ntpIsImageData(w.image) || !Number.isFinite(Number(w.darkness)) || Number(w.darkness)<0 || Number(w.darkness)>90) throw new Error('Invalid wallpaper in backup.');
     return {image:w.image,darkness:Number(w.darkness)};
   }
   const wallpaper=validateWallpaper(data.wallpaper);
@@ -124,13 +143,32 @@ function validateBackup(data) {
   }
   return { shortcuts, preferences, wallpaper, themes };
 }
+// Decode sequentially (not all images in parallel) before replacing user data.
+async function validateBackupImages(restored){
+  const seen=new Set();
+  async function image(data){
+    if(!data||seen.has(data))return;seen.add(data);
+    const img=new Image();
+    try{
+      img.src=data;
+      await img.decode();
+      if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>100000000)throw Error();
+    }catch{throw Error("Backup contains an unreadable or oversized image.");}
+    finally{img.removeAttribute("src");}
+  }
+  await image(restored.wallpaper?.image);
+  for(const theme of restored.themes||[])await image(theme.wallpaper?JSON.parse(theme.wallpaper).image:null);
+  for(const site of restored.shortcuts)for(const item of site?.type==="folder"?site.items:[site])await image(item?.iconData);
+}
 backupInput.addEventListener("change", async () => {
   const file = backupInput.files && backupInput.files[0];
-  if (!file || backupBusy) return;
+  if (!file || backupBusy || NTPureThemes.busy || !flushPreferences()) return;
   backupBusy=true;
   try {
+    if(file.size>NTPURE_MAX_BACKUP_BYTES)throw Error("Backup exceeds the 256 MB safe import limit.");
     const data = JSON.parse(await file.text());
     const restored = validateBackup(data);
+    await validateBackupImages(restored);
     if (!window.confirm("Restore this NTPure backup? Your current shortcuts, preferences and wallpaper will be replaced." + (restored.themes!==undefined ? " Your saved themes will also be replaced." : " Existing saved themes will be kept."))) { setStatus("Restore cancelled."); return; }
     const changes = [[STORAGE_KEY, JSON.stringify(restored.shortcuts)],
       [SETTINGS_KEY, JSON.stringify(restored.preferences)],
@@ -170,13 +208,13 @@ document.getElementById('edit-shortcuts').addEventListener('click', () => {
 
 function syncAdvanced(){const prefs=readPreferences(); for(const key of ["pageCount", "gapX", "gapY", "clockSize", "backgroundColor", "clockColor"]){const el=document.getElementById(key);el.value=prefs[key];const out=document.getElementById(key+"-out");if(out)out.textContent=el.value;}syncClockOptions();syncCog();}
 syncAdvanced();
-for(const key of ["pageCount", "gapX", "gapY", "clockSize", "backgroundColor", "clockColor"]){const el=document.getElementById(key);el.addEventListener("input",()=>{const out=document.getElementById(key+"-out");if(out)out.textContent=el.value;savePreference(key,el.type==="range"?Number(el.value):el.value);});}
+for(const key of ["pageCount", "gapX", "gapY", "clockSize", "backgroundColor", "clockColor"]){const el=document.getElementById(key);el.addEventListener("input",()=>{const out=document.getElementById(key+"-out");if(out)out.textContent=el.value;savePreference(key,el.type==="range"?Number(el.value):el.value,true);});}
 
 document.getElementById("adjust-wallpaper").onclick=()=>{if(parent!==window)parent.postMessage({type:"ntpure-adjust-wallpaper"},location.origin);else setStatus("Open settings from your New Tab page to adjust wallpaper.");};
 
 function syncGlass(){const p=readPreferences();document.getElementById('glass-controls').hidden=p.iconStyle!=='glass';document.getElementById('glassSmoke').value=p.glassSmoke;document.getElementById('glassSmoke-out').textContent=p.glassSmoke+'%';document.getElementById('glassShine').value=p.glassShine;const hex=document.getElementById('glassShineHex');hex.value=p.glassShine.toUpperCase();hex.removeAttribute('aria-invalid');}
 iconStyleSelect.addEventListener('change',syncGlass);syncGlass();
-for(const key of ['glassSmoke','glassShine'])document.getElementById(key).addEventListener('input',e=>{savePreference(key,key==='glassSmoke'?Number(e.target.value):e.target.value);syncGlass();});
+for(const key of ['glassSmoke','glassShine'])document.getElementById(key).addEventListener('input',e=>{savePreference(key,key==='glassSmoke'?Number(e.target.value):e.target.value,true);syncGlass();});
 
 const glassHex = document.getElementById('glassShineHex');
 function applyGlassHex(){
@@ -193,13 +231,13 @@ glassHex.addEventListener('blur',()=>{applyGlassHex();syncGlass();});
 glassHex.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();glassHex.blur();}});
 
 function syncCog(){const prefs=readPreferences();document.getElementById('cogSize').value=prefs.cogSize;document.getElementById('cogSize-out').textContent=prefs.cogSize+' px';const colour=prefs.cogColor;document.getElementById('cogColor').value=colour;const hex=document.getElementById('cogColorHex');hex.value=colour.toUpperCase();hex.removeAttribute('aria-invalid');}
-document.getElementById('cogColor').addEventListener('input',e=>{savePreference('cogColor',e.target.value);syncCog();});
+document.getElementById('cogColor').addEventListener('input',e=>{savePreference('cogColor',e.target.value,true);syncCog();});
 const cogHex=document.getElementById('cogColorHex');
 function applyCogHex(){const value=cogHex.value.trim();if(!/^#?[0-9a-f]{6}$/i.test(value)){cogHex.setAttribute('aria-invalid','true');return false;}const colour=('#'+value.replace(/^#/,'')).toLowerCase();if(readPreferences().cogColor.toLowerCase()!==colour)savePreference('cogColor',colour);syncCog();return true;}
 cogHex.addEventListener('input',()=>{if(/^#?[0-9a-f]{6}$/i.test(cogHex.value.trim()))applyCogHex();else cogHex.removeAttribute('aria-invalid');});
 cogHex.addEventListener('change',applyCogHex);cogHex.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(applyCogHex())cogHex.blur();}});
 
-document.getElementById('cogSize').addEventListener('input',e=>{const n=Number(e.target.value);document.getElementById('cogSize-out').textContent=n+' px';savePreference('cogSize',n);});
+document.getElementById('cogSize').addEventListener('input',e=>{const n=Number(e.target.value);document.getElementById('cogSize-out').textContent=n+' px';savePreference('cogSize',n,true);});
 
 const layoutButtons=[...document.querySelectorAll("[data-layout]")];
 const groupList=document.getElementById("group-list");
@@ -232,4 +270,11 @@ layoutButtons.forEach(b=>b.onclick=()=>{savePreference("layoutStyle",b.dataset.l
 addGroup.onclick=()=>{const name=newGroup.value.trim(),groups=readPreferences().groups;if(!name||groups.length>=NTPureGroups.max-1)return;groups.push({id:"g-"+Date.now().toString(36)+Math.random().toString(36).slice(2,10),name});savePreference("groups",groups);newGroup.value="";syncGroups();};
 newGroup.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addGroup.click();}});
 syncGroups();
-window.addEventListener("storage",e=>{if(e.key===SETTINGS_KEY)syncGroups();});
+function syncAllPreferences(){
+  const p=readPreferences();
+  showClock.checked=p.showClock;updateColumnButtons(p.gridColumns);updateRowButtons(p.gridRows);
+  syncPosition(p.gridBottomPosition);syncIconSize(p.iconSize);labelsToggle.checked=p.showLabels;
+  iconStyleSelect.value=p.iconStyle;syncGlass();syncAdvanced();syncGroups();
+}
+window.addEventListener("storage",e=>{if(e.key===SETTINGS_KEY||e.key===null){syncAllPreferences();}});
+document.addEventListener("change",e=>{if(e.target.matches?.('input[type="range"],input[type="color"]'))flushPreferences();});

@@ -90,7 +90,7 @@ html[data-ntpure-reduce-effects=true] :is(.modal-overlay .modal,#settings-sheet,
    Keep shortcut artwork, drag feedback and wallpaper adjustment independent. */
 html[data-ntpure-reduce-effects=true]{--reduced-backdrop:#080808;--reduced-line:#34558c;--reduced-field:#101827;--reduced-selected:#1b2b49;--reduced-accent:#729aff}
 html[data-ntpure-reduce-effects=true][data-ntpure-menu-theme=light]{--reduced-backdrop:#e4e8ed;--reduced-line:var(--menu-line);--reduced-field:var(--menu-field);--reduced-selected:var(--menu-selected);--reduced-accent:var(--menu-accent)}
-html[data-ntpure-reduce-effects=true] :is(.sheet-backdrop,.modal-overlay:not(.folder-drag-out),[data-ntpure-recall-open]){background:var(--reduced-backdrop)!important}
+html[data-ntpure-reduce-effects=true] :is(.sheet-backdrop,.modal-overlay:not(.folder-drag-out),[data-ntpure-recall-open],[data-ntpure-quick-open]){background:var(--reduced-backdrop)!important}
 html[data-ntpure-reduce-effects=true] :is(#settings-sheet,.ntpure-recall-sheet,.ntpure-quick-menu,.modal-overlay .modal,.wall-adjust-tools,#icon-source-menu){border-color:var(--reduced-line)!important;box-shadow:none!important}
 html[data-ntpure-reduce-effects=true] :is(#settings-sheet,.ntpure-recall-sheet,.ntpure-quick-menu,.modal-overlay,.modal-overlay .modal,.wall-adjust-tools){transition:none!important;animation:none!important}
 html[data-ntpure-reduce-effects=true][data-ntpure-settings] :is(.settings-tabs,.settings-tabs button,.switch span,.grid-choice-button,.primary,.secondary,.dropdown-chevron){transition:none!important;animation:none!important}
@@ -137,3 +137,5 @@ html[data-ntpure-settings]{--control-accent:#729aff;--control-switch:#345eaa}
 html[data-ntpure-settings][data-ntpure-menu-theme=light]{--control-accent:var(--menu-accent);--control-switch:var(--menu-accent)}
 html[data-ntpure-settings] input[type=range]{accent-color:var(--control-accent)}
 html[data-ntpure-settings] .switch input:checked+span{background:var(--control-switch)}
+
+#modal #tile-auto{accent-color:var(--aux-accent)}

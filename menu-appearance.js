@@ -13,7 +13,7 @@
   for(const b of document.querySelectorAll('[data-menu-theme-choice]'))b.setAttribute('aria-pressed',String(b.dataset.menuThemeChoice===theme));
   // Only send the display preference to the known Recall settings frame.
   const frame=document.querySelector('#ntpure-optional-features iframe');
-  if(frame?.contentWindow)frame.contentWindow.postMessage({type:'ntpure-menu-theme',theme},'chrome-extension://alneclhfofpbbhjjkahmemkojoichibj');
+  if(frame?.contentWindow)frame.contentWindow.postMessage({type:'ntpure-menu-theme',theme,reduced},'chrome-extension://alneclhfofpbbhjjkahmemkojoichibj');
  }
  function mount(){
   const controls=document.getElementById('control-colours');
@@ -25,14 +25,14 @@
     controls.append(row);
     row.addEventListener('click',event=>{
      const b=event.target.closest('[data-menu-theme-choice]');if(!b)return;
-     try{localStorage.setItem(key,b.dataset.menuThemeChoice);apply();}catch{}
+     try{if(localStorage.getItem(key)!==b.dataset.menuThemeChoice)localStorage.setItem(key,b.dataset.menuThemeChoice);apply();}catch{apply();document.getElementById('status')?.replaceChildren('Unable to save menu appearance.');}
     });
    }
    if(!document.getElementById('reduce-visual-effects')){
     const row=document.createElement('div');row.className='setting-row reduce-effects-row';
     row.innerHTML='<div><strong>Reduce visual effects</strong><small>Solid backdrops, flat controls and reduced motion</small></div><label class="switch"><input id="reduce-visual-effects" type="checkbox" aria-label="Reduce visual effects"><span></span></label>';
     controls.append(row);
-    row.querySelector('input').addEventListener('change',event=>{try{localStorage.setItem(effectsKey,String(event.target.checked));}catch{}apply();});
+    row.querySelector('input').addEventListener('change',event=>{try{const value=String(event.target.checked);if(localStorage.getItem(effectsKey)!==value)localStorage.setItem(effectsKey,value);}catch{document.getElementById('status')?.replaceChildren('Unable to save visual effects preference.');}apply();});
    }
   }
   apply();
