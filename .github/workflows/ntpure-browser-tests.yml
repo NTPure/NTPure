@@ -35,6 +35,7 @@ jobs:
           import hashlib
           import json
           import mimetypes
+          import os
           import tempfile
           import time
           import zipfile
@@ -45,6 +46,7 @@ jobs:
           ROOT = Path.cwd()
           RESULTS = ROOT / "ntpure-browser-results"
           RESULTS.mkdir(exist_ok=True)
+          TOUCH_WARNINGS = []
           HOME = "https://slim5hady68.github.io/NTPure/"
           EXT_ID = "alneclhfofpbbhjjkahmemkojoichibj"
           EXT_ZIP = ROOT / "extension/NTPure-3.3-source.zip"
@@ -184,7 +186,9 @@ jobs:
                 for(const type of ['pointerdown','pointerup','pointercancel','touchstart','touchend','touchcancel','click']){
                   d.addEventListener(type,ev=>{
                     const t=ev.target.closest?.('button');
-                    d.__ciTouchTrace.push({type, trusted:ev.isTrusted, button:t?.getAttribute('aria-label')||t?.textContent?.trim().slice(0,80)||'', target:ev.target.tagName});
+                    const record={type, trusted:ev.isTrusted, button:t?.getAttribute('aria-label')||t?.textContent?.trim().slice(0,80)||'', target:ev.target.tagName, prevented:ev.defaultPrevented};
+                  d.__ciTouchTrace.push(record);
+                  setTimeout(()=>{record.prevented=ev.defaultPrevented;},0);
                   },true);
                 }
               }""")
@@ -212,13 +216,43 @@ jobs:
               expect(bbc).to_have_attribute("aria-expanded", "false")
               settle_recall(page)
               trace_recall(frame)
-              print(f"Tap GitHub group in {width}x{height}, {theme}, reduced={reduced}", flush=True)
+              scenario = f"{width}x{height}, {theme}, reduced={reduced}"
+              print(f"Tap GitHub group in {scenario}", flush=True)
+              # A real app failure must remain a failure. Only use a trusted mouse
+              # click when Chromium delivered a complete, uncanceled touch sequence
+              # to the intended button but failed to synthesize the native click.
+              use_mouse = False
+              def event_trace():
+                  return frame.locator("html").evaluate("e=>e.ownerDocument.__ciTouchTrace")
+              def missing_native_click(trace):
+                  events = [e for e in trace if e["trusted"] and e["button"] == "GitHub, 2 pages"]
+                  types = {e["type"] for e in events}
+                  return (
+                      {"pointerdown", "pointerup", "touchstart", "touchend"} <= types
+                      and not any(e["type"] == "click" for e in trace)
+                      and not any(e.get("prevented") for e in events)
+                      and not ({"pointercancel", "touchcancel"} & types)
+                  )
+              github.tap()
               try:
-                  github.tap()
+                  expect(github).to_have_attribute("aria-expanded", "true", timeout=2000)
+                  print(f"PASS trusted touch group expansion: {scenario}", flush=True)
+              except AssertionError:
+                  trace = event_trace()
+                  print("Recall touch event trace:", trace, flush=True)
+                  if not missing_native_click(trace):
+                      raise
+                  message = f"Touch emulation did not synthesize a click in Recall ({scenario}); trusted mouse used for remaining functional checks. Real touch not validated."
+                  TOUCH_WARNINGS.append(message)
+                  print(f"::warning::{message}", flush=True)
+                  github.click()
                   expect(github).to_have_attribute("aria-expanded", "true")
-              except Exception:
-                  print("Recall touch event trace:", frame.locator("html").evaluate("e=>e.ownerDocument.__ciTouchTrace"), flush=True)
-                  raise
+                  use_mouse = True
+              def activate(locator):
+                  if use_mouse:
+                      locator.click()
+                  else:
+                      locator.tap()
               expect(bbc).to_have_attribute("aria-expanded", "false")
               expanded = frame.locator(".recall-group-open")
               expect(expanded.locator(".recall-child")).to_have_count(2)
@@ -228,7 +262,7 @@ jobs:
               group_border = expanded.evaluate("e=>getComputedStyle(e).borderTopColor")
               more = expanded.locator(".recall-more").first
               # The selected card must remain visible and the floating menu must not alter grid size.
-              more.tap()
+              activate(more)
               menu = frame.locator(".recall-action-menu")
               expect(menu).to_be_visible()
               expect(frame.locator(".recall-page-card.recall-action-active")).to_have_count(1)
@@ -239,15 +273,15 @@ jobs:
                   return r.top>=-1 && r.bottom<=e.ownerDocument.documentElement.clientHeight+1;
               }"""), "Recall actions menu off-screen"
               page.screenshot(path=str(RESULTS / f"recall-{width}x{height}-{theme}.png"))
-              menu.get_by_role("button", name="Pin", exact=True).tap()
+              activate(menu.get_by_role("button", name="Pin", exact=True))
               expect(frame.locator(".recall-pinned")).to_have_count(2)
               settle_recall(page)
               assert worker.evaluate("""async()=>Object.values(
                   (await chrome.storage.local.get("resumePages")).resumePages
               ).filter(p=>p.pinned===true).length""") == 2
-              frame.locator("#close-dashboard").tap()
+              activate(frame.locator("#close-dashboard"))
               expect(sheet).to_have_count(0)
-              print(f"PASS Recall {width}x{height}, {theme}, reduced={reduced}", flush=True)
+              print(f"PASS Recall {scenario}; input={'mouse fallback' if use_mouse else 'touch'}", flush=True)
 
           def main():
               verify_build()
@@ -279,7 +313,20 @@ jobs:
                           for width, height in [(393,852),(800,1280),(1280,800)]:
                               for theme, reduced in [("dark", False),("light",True)]:
                                   recall_tests(page,worker,width,height,theme,reduced)
-                          print("PASS All scheduled real Chromium checks", flush=True)
+                          print("PASS All scheduled real Chromium functional checks", flush=True)
+                          if TOUCH_WARNINGS:
+                              print("PARTIAL TOUCH COVERAGE: " + str(len(TOUCH_WARNINGS)) + " scenario(s) required trusted mouse input.", flush=True)
+                          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+                          if summary:
+                              with open(summary,"a") as out:
+                                  out.write("## NTPure RC26 browser test results\n\n")
+                                  out.write("Functional checks passed in Chromium.\n\n")
+                                  if TOUCH_WARNINGS:
+                                      out.write("**Touch coverage incomplete:** browser touch emulation did not activate some buttons. Physical Android touch testing is still required.\n\n")
+                                      for warning in TOUCH_WARNINGS:
+                                          out.write("- " + warning + "\n")
+                                  else:
+                                      out.write("All tested group touch activations passed. Physical device testing remains separate.\n")
                       except Exception:
                           for i, page in enumerate(context.pages):
                               try:
