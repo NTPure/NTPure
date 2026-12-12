@@ -14,22 +14,26 @@ No built-in search bar, unnecessary widgets or mandatory browsing tracking. Just
 
 **[Open NTPure](https://slim5hady68.github.io/NTPure/)**
 
-## What's new in 3.3
+## What's new since 3.2.1
 
-- **Grouped shortcuts:** Organise websites into personalised, labelled sections. The standard grid remains the default.
-- **Responsive layouts:** Improved layouts and controls for conventional tablets and desktop displays.
-- **Enhanced Recall:** Pin important pages indefinitely, remove individual entries or save them directly as shortcuts.
-- **Menu appearance:** Optional light and dark menus, independent of the homepage background.
-- **Refined interface:** Consistent controls, spacing, menu readability and optional reduced visual effects.
-- **Folder management:** Dissolve a folder in one step, with automatic collapse when only one shortcut remains.
-- **Saved themes and backup:** Switch home appearances independently, with safer restoration of larger wallpapers.
-- **Under-the-hood optimisation:** More efficient image processing, cache management and Recall operations.
+NTPure 3.3 is a substantial refinement of the mobile-first experience, built around the P.A.L.M. philosophy.
 
-Screenshots are illustrative and may show an earlier 3.3 candidate layout; the current controls, labels and Recall action menu may differ.
+- **Grouped shortcuts:** Organise your favourite websites into personalised, labelled sections. The traditional grid remains the default.
+- **Enhanced Recall:** Pin important pages indefinitely, remove individual entries or save them directly as shortcuts. Cleaner page titles and more meaningful URL descriptions make related pages easier to identify, while common tracking-only duplicates are consolidated.
+- **Flexible Quick Access:** Choose whether the N icon opens the compact menu or Recall directly.
+- **Refined interface:** Consistent menus, popups, readable typography, blue selection highlights and independent expansion of Recall groups.
+- **Menu appearance:** Choose light or dark menus without changing your home screen.
+- **Reduce visual effects:** Opt for more solid backdrops, flatter controls and reduced blur, glare and animation.
+- **Improved folder management:** Dissolve a folder in one step; a folder with one remaining shortcut automatically becomes a normal shortcut.
+- **Saved themes:** Save and switch between favourite grid, icon and wallpaper appearances independently of other preferences.
+- **Improved backup and restore:** Safer validation, storage handling and restoration of larger wallpapers and saved themes.
+- **Responsive design:** Built for phones, with adaptive layouts for conventional tablets in portrait and landscape and wider compatible displays.
+- **Performance and reliability:** Smoother settings access, more efficient image processing and caching, fewer unnecessary storage writes and improved Recall resource management.
+- **Privacy improvements:** Better exclusion of common sensitive destinations, including account and email verification links, from Recall.
 
 ## Optional grouped shortcuts
 
-Choose Shortcuts → Shortcut Grid Layout → Grouped shortcuts. Create, rename or reorder sections and assign your existing shortcuts using Edit shortcuts. All saved top-level shortcuts are visible, with the existing icon styles, labels and columns. Scroll vertically when needed. Removing a group returns its shortcuts to General; switching to Standard grid preserves the saved grid positions. Groups and assignments are included in backups. Older backups remain supported.
+In Settings, choose Shortcuts → Shortcut Grid Layout → Grouped shortcuts. Create, rename or reorder sections and assign your existing shortcuts using Edit shortcuts. All saved top-level shortcuts are visible, with the existing icon styles, labels and columns. Scroll vertically when needed. Removing a group returns its shortcuts to General; switching to Standard grid preserves the saved grid positions. Groups and assignments are included in backups. Older backups remain supported.
 
 ## <img src="images/ntpure-recall-logo.png" alt="" width="28" height="28"> NTPure-Recall
 
@@ -53,11 +57,13 @@ Reading-position memory requires optional website access. Restoration and produc
 
 Install the NTPure extension and open **NTPure Settings → General → Optional features** to enable Recall. Reading-position memory can be enabled separately when Recall is active.
 
-The discreet N icon opens a compact menu containing NTPure Settings and only the optional features you have enabled. Recall has its own dedicated panel. If Recall is disabled, the N opens General settings directly.
+When Recall is enabled, choose **General → Quick Access** to open the compact menu or go directly to Recall. The Recall panel also provides access to NTPure Settings. If Recall is disabled, the N opens General settings directly.
 
 Recall is off by default on a fresh installation. It operates locally and excludes incognito browsing. Turning off Recall clears saved pages and reading positions.
 
 ## Screenshots
+
+Some screenshots illustrate earlier interface styling; the current controls and Recall highlights may differ slightly.
 
 <p align="center">
   <a href="images/readme-recall-group.webp"><img src="images/readme-recall-group.webp" alt="Recall with expanded website group and saved reading positions" width="48%"></a>
@@ -79,7 +85,13 @@ Recall is off by default on a fresh installation. It operates locally and exclud
 
 ## Lightweight by design
 
-NTPure uses event-driven processing with no continuous background polling. On a Google Pixel 7 Pro running BareBrowser, earlier-version testing observed a memory footprint of approximately **45 MB when the extension’s service worker was active**. This figure has not been remeasured for the current release candidate. The worker can suspend when idle. Actual memory usage varies with browsing activity, browser and device.
+NTPure uses event-driven processing with no continuous background polling. On a Google Pixel 7 Pro running BareBrowser, earlier-version testing observed a memory footprint of approximately **45 MB when the extension’s service worker was active**. This is a historical observation, not a new measurement of version 3.3. The worker can suspend when idle. Actual memory usage varies with browsing activity, browser and device.
+
+## Tested and refined
+
+Version 3.3 underwent an independent code audit, targeted corrections and extensive regression testing. Automated Chromium functional checks passed for the final application code, including settings, backup and restoration, Recall groups and actions, pinned pages, and responsive phone and tablet-sized layouts in dark and light appearance modes. See the [browser test results](https://github.com/Slim5hady68/NTPure/actions/runs/49031694422).
+
+Recall's simulated touch input required a trusted mouse-click fallback in this automated environment. Real-world phone testing in BareBrowser is separate; physical tablet touch testing and current-release memory profiling have not been independently completed.
 
 ## Features
 
@@ -89,7 +101,7 @@ NTPure uses event-driven processing with no continuous background polling. On a 
 - **Drag and drop:** Rearrange shortcuts and folders within the grid.
 - **Clock and date:** Optional display with adjustable clock size and colour.
 - **Custom backgrounds:** Choose a solid colour or upload a wallpaper with adjustable darkness, zoom and positioning.
-- **Minimal settings:** A discreet, size- and colour-customisable N icon opens settings or the single Quick Access menu when the extension is installed. The standalone website retains its settings control.
+- **Minimal settings:** A discreet, size- and colour-customisable N icon opens settings, the Quick Access menu or Recall directly when the extension is installed. The standalone website retains its settings control.
 - **Optional Recall:** Recently visited pages and reading-position memory, available through the extension.
 - **Backup and restore:** Save shortcuts, folders, pages, images and preferences to a JSON file.
 - **Local storage and caching:** Your configuration stays in your browser, with persistent favicon caching where browser storage permits and versioned application resources.
@@ -164,6 +176,12 @@ Available browser storage determines how much image data can be saved. The origi
 Use **Export backup** in Settings → Shortcuts to save a JSON file containing your shortcuts, folders, pages, uploaded images and preferences. Select **Restore backup** to import it. Restoring replaces your current configuration, so export a backup first if needed. Backups include the active menu appearance and Reduce visual effects preference. Restore validates saved images before changing your configuration; backups up to 256 MiB are supported. Saved themes are independent of clock, menu and accessibility preferences. If a storage write fails, NTPure attempts to restore the previous configuration and reports whether rollback succeeded.
 
 NTPure stores your configuration locally using browser storage. Your personal shortcut configuration is not uploaded to GitHub. Website favicons may be fetched from Kiwi Browser's logo service or Google's fallback favicon service, or directly from the shortcut website. Clearing site data can remove your configuration; keep a backup before changing browsers or clearing data. Saved themes, including their wallpapers, are included in new JSON backups. Restoring a new backup replaces the saved theme collection; older backups leave existing themes intact. Recall pages and reading positions are separate from website backups. The extension stores these locally and does not upload them. Pinned pages are not subject to timed expiry. They remain until unpinned, removed, excluded by the sensitive-URL filter or Recall data is cleared; finite browser storage may require you to remove saved pages. NTPure never evicts pins to free space. Recall may retain private information contained in page titles or URLs; common sensitive destinations, including account and email verification links, are excluded, but not every sensitive page can be identified. Recall display labels are cleaned locally without additional network requests. Disable Recall to clear its saved data. See the [privacy policy](PRIVACY.md) for details.
+
+## Looking ahead
+
+NTPure has secured its own domain, **NTPure.app**, with plans to provide a dedicated home for the project.
+
+A Chrome Web Store release of the NTPure extension is also planned, to make installation and future updates more accessible. GitHub remains the primary home for downloads and development while these plans are being prepared.
 
 ## Licence
 
