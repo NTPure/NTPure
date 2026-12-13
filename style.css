@@ -314,48 +314,21 @@ main {
 .settings-link svg { display:block; }
 .settings-link:focus-visible { outline:2px solid #888;outline-offset:2px;border-radius:8px; }
 
-/* v2.1.3: compact slide-up settings panel */
+/* Settings sheet: single base rule; responsive/theme rules below remain authoritative. */
 .settings-link {appearance:none;background:none;border:0;cursor:pointer;touch-action:manipulation;}
 .sheet-backdrop {position:fixed;inset:0;background:rgba(0,0,0,.64);z-index:40;}
 .sheet-backdrop[hidden] {display:none;}
-.settings-sheet {position:fixed;left:0;right:0;bottom:0;height:min(84dvh,720px);height:min(84vh,720px);background:#050607;border-radius:20px 20px 0 0;border-top:1px solid #25313a;z-index:41;transform:translateY(105%);transition:transform .24s ease;box-shadow:0 -12px 36px #0009;overflow:hidden;}
-.settings-sheet.is-open {transform:translateY(0);}
-.sheet-handle-zone {position:absolute;left:0;right:0;top:0;height:32px;z-index:2;touch-action:pan-y;display:flex;justify-content:center;align-items:flex-start;padding-top:10px;}
-.sheet-handle {width:38px;height:4px;border-radius:6px;background:#65717b;}
-.sheet-close {position:absolute;top:11px;right:14px;z-index:3;background:transparent;color:#9aaab5;border:0;font-size:26px;width:42px;height:42px;cursor:pointer;}
-.settings-sheet iframe {display:block;width:100%;height:100%;border:0;background:#050607;}
-@media(prefers-reduced-motion:reduce){.settings-sheet{transition:none;}}
-
-/* v2.1.4: discreet bottom-centre handle and genuinely compact settings sheet */
-.settings-handle-trigger {position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:92px;height:42px;display:flex;align-items:center;justify-content:center;z-index:8;background:transparent;border:0;padding:0;cursor:pointer;touch-action:pan-y;}
-.handle-bar {display:block;width:34px;height:4px;background:#60676d;border-radius:999px;}
-.settings-handle-trigger:focus-visible {outline:2px solid #888;outline-offset:-3px;border-radius:10px;}
-.settings-sheet {height:min(62dvh,540px);height:min(62vh,540px);border-radius:22px 22px 0 0;}
-.settings-sheet iframe {height:calc(100% - 34px);margin-top:34px;}
-.sheet-close {top:2px;right:12px;width:34px;height:34px;font-size:22px;}
-.sheet-handle-zone {height:34px;padding-top:13px;}
-@media(max-height:650px){.settings-sheet{height:72vh;}}
-
-/* v2.1.5: small, discreet dot in the former cog position */
-.settings-handle-trigger { position:fixed !important; top:auto !important; left:auto !important; right:9px !important; bottom:7px !important; transform:none !important; width:42px !important; height:42px !important; border:0 !important; border-radius:50%; z-index:35 !important; background:transparent !important; }
-.handle-dot { display:block; width:6px; height:6px; border-radius:50%; background:#777; }
-.settings-handle-trigger:active .handle-dot {background:#bbb;}
-/* Panel content scrolls within the available height, including on smaller phones */
-.settings-sheet {position:fixed !important; top:auto !important; left:0 !important; right:0 !important; bottom:0 !important; width:100% !important; height:min(78dvh,650px) !important; max-height:calc(100dvh - 32px) !important; box-sizing:border-box; transform:translate3d(0,110%,0); }
+.settings-sheet {position:fixed!important;top:auto!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;
+ height:min(var(--ntpam-sheet-height,650px),calc(100dvh - 2px))!important;max-height:calc(100dvh - 2px)!important;
+ box-sizing:border-box;background:#050607;border-radius:22px 22px 0 0;border-top:1px solid #25313a;z-index:41;
+ transform:translate3d(0,110%,0);transition:transform .24s ease,height .16s ease;box-shadow:0 -12px 36px #0009;overflow:hidden;}
 .settings-sheet.is-open {transform:translate3d(0,0,0);}
-.settings-sheet iframe {display:block; width:100%; height:calc(100% - 38px); margin-top:38px; overflow:auto; }
-.sheet-handle-zone {height:38px;}
-@media(max-height:650px){.settings-sheet{height:min(88dvh,650px) !important;}}
-
-/* v2.1.6: small cog, no swipe gesture or panel drag handle */
-.settings-handle-trigger {right:9px !important;bottom:7px !important;display:flex;align-items:center;justify-content:center;color:#777 !important;touch-action:manipulation !important;}
-.settings-handle-trigger svg {display:block;flex:none;}
-.sheet-handle-zone,.sheet-handle {display:none !important;}
-.settings-sheet iframe {margin-top:38px;height:calc(100% - 38px);}
-.sheet-close {top:2px;right:12px;}
-
-/* v2.1.8: ensure 12px cog remains visible against AMOLED black */
-.settings-handle-trigger svg { color:#a0a0a0 !important; stroke:#a0a0a0 !important; width:12px; height:12px; }
+.sheet-close {position:absolute;top:0!important;right:12px;z-index:3;background:transparent;color:#9aaab5;border:0;font-size:22px;width:34px;height:34px;cursor:pointer;}
+.settings-sheet iframe {display:block;width:100%;height:calc(100% - 32px)!important;margin-top:32px!important;border:0;background:#050607;overflow:auto;overflow-y:auto;}
+.sheet-handle-zone,.sheet-handle {display:none!important;}
+.settings-handle-trigger {position:fixed!important;top:auto!important;left:auto!important;right:9px!important;bottom:7px!important;transform:none!important;width:42px!important;height:42px!important;display:flex;align-items:center;justify-content:center;z-index:35!important;background:transparent!important;border:0!important;border-radius:50%;padding:0;cursor:pointer;color:#777!important;touch-action:manipulation!important;}
+.settings-handle-trigger:focus-visible {outline:2px solid #888;outline-offset:-3px;border-radius:10px;}
+.settings-handle-trigger svg {display:block;flex:none;color:#a0a0a0!important;stroke:#a0a0a0!important;width:12px;height:12px;}
 
 /* v2.0.2: selectable icon treatments, with existing borderless style as default. */
 .shortcuts[data-icon-style="floating"] .slot:not(.empty) .icon {background:transparent;border:0;border-radius:16px;}
@@ -382,36 +355,11 @@ main {
 
 .shortcut-edit-mode .slot { touch-action:manipulation; }
 
-/* v2.0.2: taller settings sheet to show more options without extra scrolling. */
-.settings-sheet { height: min(94dvh, 980px) !important; max-height: calc(100dvh - 10px) !important; }
-@media (max-height: 650px) { .settings-sheet {height: calc(100dvh - 8px) !important;} }
-
-/* v2.0.2 mobile settings and drag repair */
-.settings-sheet {height:calc(100dvh - 8px) !important;max-height:calc(100dvh - 8px) !important;}
-.slot {touch-action:none !important;-webkit-user-select:none;user-select:none;}
+/* Mobile drag and wallpaper layering. */
+.slot {touch-action:none!important;-webkit-user-select:none;user-select:none;}
 .slot.drag-ready,.slot.dragging {z-index:12;position:relative;}
-
-/* Compact content-sized slide-up panel. Inline height is set by measured iframe content. */
-.settings-sheet {height:min(74dvh,650px) !important;max-height:calc(100dvh - 16px) !important;transition:transform .24s ease,height .16s ease;}
-.settings-sheet iframe {margin-top:38px;height:calc(100% - 38px);}
-@media(max-height:650px){.settings-sheet{height:min(85dvh,650px) !important;}}
-
-/* v2.1 wallpaper is behind all controls, shortcuts and dialogs. */
 #wallpaper-layer {position:fixed;inset:0;z-index:0;pointer-events:none;background-position:center;background-size:cover;background-repeat:no-repeat;}
 main {position:relative;z-index:1;}
-
-/* Allow the sheet to expand slightly more while retaining a scrollable iframe on short screens. */
-.settings-sheet {max-height:calc(100dvh - 8px) !important;}
-.settings-sheet iframe {overflow-y:auto;}
-
-/* v2.1: maximise available settings space while keeping native page scrolling. */
-.settings-sheet {max-height:calc(100dvh - 2px) !important;}
-.settings-sheet iframe {margin-top:32px !important;height:calc(100% - 32px) !important;}
-.sheet-close {top:0 !important;}
-
-/* v2.1: sheet follows the actual content height instead of a fixed tall minimum. */
-.settings-sheet {height:min(var(--ntpam-sheet-height, 650px), calc(100dvh - 2px)) !important;max-height:calc(100dvh - 2px) !important;}
-.settings-sheet iframe {margin-top:32px !important;height:calc(100% - 32px) !important;}
 
 /* Keep edit-mode guidance immediately above the actual shortcut grid. */
 .edit-mode-bar {

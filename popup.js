@@ -87,6 +87,12 @@ async function exportBackup() {
   try {
   const backup = { app: "NTPure", backupVersion: 3, exportedAt: new Date().toISOString(), shortcuts: readSites(), preferences: readPreferences(), menuTheme: localStorage.getItem("ntpure-menu-theme")==="light"?"light":"dark", reduceVisualEffects: localStorage.getItem("ntpure-reduce-effects")==="true", wallpaper: JSON.parse(localStorage.getItem(WALLPAPER_KEY) || "null") };
   backup.themes = await NTPureThemes.all();
+  // Refuse oversized exports before building one large formatted JSON string.
+  let estimate=0;
+  for(const value of [backup.shortcuts,backup.preferences,backup.wallpaper,...backup.themes]){
+    estimate+=JSON.stringify(value).length;
+    if(estimate>NTPURE_MAX_BACKUP_BYTES)throw Error("Backup is too large. Remove unused saved themes before exporting.");
+  }
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
   if(blob.size>NTPURE_MAX_BACKUP_BYTES)throw Error("Backup is too large to restore safely. Remove unused saved themes before exporting.");
   const url = URL.createObjectURL(blob);
@@ -146,26 +152,28 @@ function validateBackup(data) {
 // Decode sequentially (not all images in parallel) before replacing user data.
 async function validateBackupImages(restored){
   const seen=new Set();
-  async function image(data){
-    if(!data||seen.has(data))return;seen.add(data);
+  async function image(data,maxPixels=NTPURE_MAX_IMAGE_PIXELS){
+    if(!data)return;
+    ntpCheckImageData(data,maxPixels);
+    if(seen.has(data))return;seen.add(data);
     const img=new Image();
     try{
       img.src=data;
       await img.decode();
-      if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>100000000)throw Error();
+      if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>maxPixels)throw Error();
     }catch{throw Error("Backup contains an unreadable or oversized image.");}
     finally{img.removeAttribute("src");}
   }
   await image(restored.wallpaper?.image);
   for(const theme of restored.themes||[])await image(theme.wallpaper?JSON.parse(theme.wallpaper).image:null);
-  for(const site of restored.shortcuts)for(const item of site?.type==="folder"?site.items:[site])await image(item?.iconData);
+  for(const site of restored.shortcuts)for(const item of site?.type==="folder"?site.items:[site])await image(item?.iconData,NTPURE_MAX_ICON_PIXELS);
 }
 backupInput.addEventListener("change", async () => {
   const file = backupInput.files && backupInput.files[0];
   if (!file || backupBusy || NTPureThemes.busy || !flushPreferences()) return;
   backupBusy=true;
   try {
-    if(file.size>NTPURE_MAX_BACKUP_BYTES)throw Error("Backup exceeds the 256 MB safe import limit.");
+    if(file.size>NTPURE_MAX_BACKUP_BYTES)throw Error("Backup exceeds the 64 MiB safe import limit.");
     const data = JSON.parse(await file.text());
     const restored = validateBackup(data);
     await validateBackupImages(restored);
@@ -278,3 +286,6 @@ function syncAllPreferences(){
 }
 window.addEventListener("storage",e=>{if(e.key===SETTINGS_KEY||e.key===null){syncAllPreferences();}});
 document.addEventListener("change",e=>{if(e.target.matches?.('input[type="range"],input[type="color"]'))flushPreferences();});
+
+// Only publish readiness after all core Settings handlers are installed.
+document.documentElement.dataset.ntpurePreferencesBound="true";

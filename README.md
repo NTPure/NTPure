@@ -67,7 +67,7 @@ Save and open a new tab. A homepage setting alone will not replace your new tab 
 
 For browsers without a suitable new tab URL setting, or to use Recall:
 
-1. [Download the extension (CRX)](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.3.3.crx).
+1. [Download the extension (CRX)](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.3.4.crx).
 2. Install it through a browser that supports direct CRX installation, such as BareBrowser on Android.
 3. Disable any other new tab override and open a new tab.
 
@@ -75,7 +75,7 @@ Standard Chrome may restrict direct CRX installation. Most website updates do no
 
 **Updating:** Install new extension versions over your existing installation. Uninstalling or downgrading may erase Recall data.
 
-[Extension source ZIP](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.3.3-source.zip)
+[Extension source ZIP](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.3.4-source.zip)
 
 ## A few useful tips
 
@@ -87,9 +87,9 @@ Standard Chrome may restrict direct CRX installation. Most website updates do no
 
 ## Backup and privacy
 
-Export a JSON backup from **Settings → Shortcuts** to keep your shortcuts, folders, layouts, images, preferences and saved themes safe. Restoring replaces your current configuration, so keep a backup before clearing site data or changing browsers.
+Export a JSON backup from **Settings → Shortcuts** to keep your shortcuts, folders, layouts, images, preferences and saved themes safe. Restoring replaces your current configuration, so keep a backup before clearing site data or changing browsers. Backups are limited to 64 MiB; wallpaper images to 50 megapixels and shortcut uploads to 16 megapixels before resizing.
 
-Your settings and Recall data are stored locally, not uploaded to GitHub. Recall is off by default, excludes incognito browsing and skips common sensitive URLs, including login, payment and account verification pages. No filter can identify every private page. Turning off Recall clears its saved data; Recall history and reading positions are not included in website backups.
+Your settings and Recall data are stored locally, not uploaded to GitHub. Recall is off by default, excludes incognito browsing and skips common sensitive URLs, including login, payment and account verification pages, including common hash-based routes. No filter can identify every private page. Turning off Recall clears its saved data; Recall history and reading positions are not included in website backups.
 
 Favicons may be requested from Kiwi, Google or the shortcut website. See the [privacy policy](PRIVACY.md) for permission and data-handling details.
 

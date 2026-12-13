@@ -18,5 +18,6 @@
  action('theme-delete',async()=>{const t=await get();if(!t)throw Error('Choose a theme first.');if(!confirm('Delete this saved theme?'))return;await run('readwrite',s=>s.delete(t.name));await list();name.value='';message('Theme deleted.');});
  select.onchange=()=>{name.value=select.value;renderChoices();};
  window.NTPureThemes={keys,get busy(){return busy;}, async all(){await ready;return run('readonly',s=>s.getAll());}, async replace(items){await ready;return run('readwrite',s=>{s.clear();for(const item of items)s.put(item);});}, refresh:()=>list()};
+ document.documentElement.dataset.ntpureThemesBound="true";
  (async()=>{try{await ready;await list();}catch{message('Theme storage is unavailable in this browser.');}})();
 })();

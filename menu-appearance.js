@@ -36,6 +36,7 @@
    }
   }
   apply();
+  root.dataset.ntpureMenuBound="true";
  }
  apply();
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();

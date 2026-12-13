@@ -32,9 +32,10 @@ document.addEventListener('DOMContentLoaded', () => {
     Object.defineProperty(select, 'value', {configurable:true, get(){return descriptor.get.call(this);}, set(value){descriptor.set.call(this,value);sync();}});
     sync();
   });
+  document.documentElement.dataset.ntpureChoicesBound="true";
 });
 
-// General first, Shortcuts second, and Sense only when the extension is present.
+// General first, Shortcuts second, and Recall only when the extension is present.
 document.addEventListener('DOMContentLoaded', () => {
   const nav=document.querySelector('.settings-tabs'), area=document.querySelector('.settings-pages');
   const all=[...nav.querySelectorAll('[role=tab]')],dots=[...document.querySelectorAll('.page-dots i')];
@@ -70,6 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
   area.addEventListener('touchcancel',()=>start=null,{passive:true});
   area.addEventListener('touchend',e=>{if(!start)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;start=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5){const tabs=available(),i=tabs.indexOf(active);show(tabs[Math.max(0,Math.min(tabs.length-1,i+(dx<0?1:-1)))]);}}, {passive:true});
   show(active,false);
+  document.documentElement.dataset.ntpureTabsBound="true";
 });
 
 // Discover the extension through an authorised, inert extension-origin probe.
@@ -82,10 +84,10 @@ document.addEventListener('DOMContentLoaded',()=>{
  function mount(){
   if(panel.hidden||tab.hidden||dashboard)return;
   dashboard=document.createElement('iframe');
-  dashboard.title='NTPure-Sense settings and statistics';dashboard.src=origin+'/dashboard.html#tab';
+  dashboard.title='NTPure Recall settings';dashboard.src=origin+'/dashboard.html#tab';
   dashboard.referrerPolicy='no-referrer';dashboard.style.height='340px';
-  status=document.createElement('p');status.textContent='Opening Sense…';status.setAttribute('role','status');slot.append(status,dashboard);
-  setTimeout(()=>{if(status)status.textContent='Sense could not connect. Check the NTPure extension is enabled and reload the New Tab page.';},8000);
+  status=document.createElement('p');status.textContent='Opening Recall…';status.setAttribute('role','status');slot.append(status,dashboard);
+  setTimeout(()=>{if(status)status.textContent='Recall could not connect. Check the NTPure extension is enabled and reload the New Tab page.';},8000);
  }
  function reveal(){tab.hidden=false;mount();}
  window.addEventListener('message',event=>{
@@ -118,4 +120,13 @@ document.addEventListener('keydown',e=>{
  if(disclosure){disclosure.open=false;disclosure.querySelector('summary')?.focus();}
  else parent.postMessage({type:'ntpure-dismiss-settings'},location.origin);
  e.preventDefault();
+});
+
+// Completion of HTML alone is not readiness. Every core binding must succeed.
+document.addEventListener('DOMContentLoaded',()=>{
+ const root=document.documentElement;
+ const bound=['ntpurePreferencesBound','ntpureWallpaperBound','ntpureThemesBound','ntpureMenuBound','ntpureChoicesBound','ntpureTabsBound'];
+ if(!bound.every(key=>root.dataset[key]==='true'))return;
+ root.dataset.ntpureSettingsReady='1';
+ if(parent!==window)parent.postMessage({type:'ntpure-settings-ready-v1'},location.origin);
 });
