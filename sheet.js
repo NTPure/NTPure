@@ -8,39 +8,16 @@
   const source = frame.dataset.src;
   const target = new URL(source, location.href);
   let open = false, pending = false, started = false, ready = false, frameReported = false;
-  let paintTask = 0, idleTask = 0, warmTimer = 0, settleTask = 0, openTimer = 0;
+  let settleTask = 0, openTimer = 0;
   const visible = () => document.visibilityState !== 'hidden';
 
-  // Do not start the settings navigation until the initial home view has painted.
-  // Run once during idle time (or a short post-paint fallback on older browsers).
-  function cancelWarm() {
-    if (paintTask) cancelAnimationFrame(paintTask);
-    if (idleTask) window.cancelIdleCallback?.(idleTask);
-    if (warmTimer) clearTimeout(warmTimer);
-    paintTask = idleTask = warmTimer = 0;
-  }
+  // Settings are loaded on demand, then retained for fast repeat openings.
   function startFrame() {
-    cancelWarm();
     if (started || ready) return;
     started = true;
     frameReported = false;
     frame.src = source;
     delete frame.dataset.src;
-  }
-  function scheduleWarm() {
-    if (!visible() || started || ready || paintTask || idleTask || warmTimer) return;
-    paintTask = requestAnimationFrame(() => {
-      paintTask = requestAnimationFrame(() => {
-        paintTask = 0;
-        if (!visible() || started || ready) return;
-        const warm = () => {
-          idleTask = warmTimer = 0;
-          if (visible()) startFrame();
-        };
-        if (typeof window.requestIdleCallback === 'function') idleTask = window.requestIdleCallback(warm, {timeout:800});
-        else warmTimer = setTimeout(warm, 200);
-      });
-    });
   }
 
   // Only trust the expected same-origin settings document; the iframe's initial
@@ -144,7 +121,6 @@
     if (event.data?.type === 'ntpam-wallpaper-updated') {
       window.applyNtpWallpaper?.();
     }
-    if (event.data?.type === 'ntpure-wallpaper-dim') window.applyNtpWallpaperDarkness?.(event.data.value);
     if (event.data?.type === 'ntpam-settings-height' && Number.isFinite(event.data.height)) {
       // CSS caps against the live viewport, including mobile browser toolbars.
       setHeight(event.data.height);
@@ -163,14 +139,13 @@
     if (pending && event.key === 'Escape') { cancelPending(); event.preventDefault(); }
   }, true);
   document.addEventListener('visibilitychange', () => {
-    if (visible()) { scheduleWarm(); markReady(); }
-    else { cancelWarm(); cancelPending(); }
+    if (visible()) { if(started)markReady(); }
+    else cancelPending();
   });
   window.addEventListener('pagehide', () => {
-    cancelWarm(); cancelPending();
+    cancelPending();
     if (settleTask) cancelAnimationFrame(settleTask);
     settleTask = 0;
   });
-  window.addEventListener('pageshow', () => { scheduleWarm(); markReady(); });
-  scheduleWarm();
+  window.addEventListener('pageshow', () => { if(started)markReady(); });
 })();

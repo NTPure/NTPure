@@ -67,7 +67,7 @@ Save and open a new tab. A homepage setting alone will not replace your new tab 
 
 For browsers without a suitable new tab URL setting, or to use Recall:
 
-1. [Download the extension (CRX)](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.3.1.crx).
+1. [Download the extension (CRX)](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.3.2.crx).
 2. Install it through a browser that supports direct CRX installation, such as BareBrowser on Android.
 3. Disable any other new tab override and open a new tab.
 
@@ -75,7 +75,7 @@ Standard Chrome may restrict direct CRX installation. Most website updates do no
 
 **Updating:** Install new extension versions over your existing installation. Uninstalling or downgrading may erase Recall data.
 
-[Extension source ZIP](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.3.1-source.zip)
+[Extension source ZIP](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.3.2-source.zip)
 
 ## A few useful tips
 
@@ -95,7 +95,7 @@ Favicons may be requested from Kiwi, Google or the shortcut website. See the [pr
 
 ## Lightweight by design
 
-NTPure is event-driven, with no continuous background polling. Earlier testing on a Pixel 7 Pro in BareBrowser observed approximately 45 MB of memory use when the extension's service worker was active; actual usage varies.
+NTPure is event-driven, with no continuous background polling. Settings load on demand, and Recall avoids redundant updates from unrelated tab closures. Earlier testing on a Pixel 7 Pro in BareBrowser observed approximately 45 MB of memory use when the extension's service worker was active; actual usage varies.
 
 ## Looking ahead
 
