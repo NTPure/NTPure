@@ -1,0 +1,406 @@
+# Save as .github/workflows/ntpure-browser-tests.yml
+# Test-only workflow; no deployments, secrets, or user data.
+name: NTPure 3.3.3 recovery browser tests
+
+on:
+  push:
+    branches: ['audit/333-settings-recovery']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Apply exact recovery overlay in runner only
+        run: |
+          python3 - <<'PY'
+          import base64
+          from pathlib import Path
+          patch = {"index.html":"PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImVuIj4KPGhlYWQ+CiAgPG1ldGEgY2hhcnNldD0iVVRGLTgiPgogIDxtZXRhIG5hbWU9InZpZXdwb3J0IiBjb250ZW50PSJ3aWR0aD1kZXZpY2Utd2lkdGgsIGluaXRpYWwtc2NhbGU9MSI+CiAgPG1ldGEgbmFtZT0idGhlbWUtY29sb3IiIGNvbnRlbnQ9IiMwMDAwMDAiPgogIDxtZXRhIG5hbWU9ImFwcGxpY2F0aW9uLXZlcnNpb24iIGNvbnRlbnQ9IjMuMy4zIj4KICA8dGl0bGU+TlRQdXJlPC90aXRsZT4KICA8bGluayByZWw9InN0eWxlc2hlZXQiIGhyZWY9InN0eWxlLmNzcz92PTMzM2ZpbmFsIj4KICA8bGluayByZWw9InN0eWxlc2hlZXQiIGhyZWY9Im1lbnUtYXBwZWFyYW5jZS5jc3M/dj0zMzByYzIyIj4KICA8c2NyaXB0IHNyYz0ibWVudS1hcHBlYXJhbmNlLmpzP3Y9MzMwcmMyMiIgZGVmZXI+PC9zY3JpcHQ+CiAgPHNjcmlwdCBzcmM9Imdyb3Vwcy5qcz92PTMzMHJjMjIiIGRlZmVyPjwvc2NyaXB0PjxzY3JpcHQgc3JjPSJwcmVmZXJlbmNlcy5qcz92PTMzMHJjMjIiIGRlZmVyPjwvc2NyaXB0PgogIDxzY3JpcHQgc3JjPSJzdG9yYWdlLWNvbW1pdC5qcz92PTMzMHJjMjIiIGRlZmVyPjwvc2NyaXB0PgogIDxzY3JpcHQgc3JjPSJzY3JpcHQuanM/dj0zMzIiIGRlZmVyPjwvc2NyaXB0Pgo8L2hlYWQ+Cjxib2R5PgogIDxkaXYgaWQ9IndhbGxwYXBlci1sYXllciIgYXJpYS1oaWRkZW49InRydWUiPjwvZGl2PgogIDxtYWluPgogICAgPHNlY3Rpb24gY2xhc3M9ImNsb2NrLXBhbmVsIiBpZD0iY2xvY2stcGFuZWwiIGFyaWEtbGl2ZT0ib2ZmIj4KICAgICAgPGRpdiBjbGFzcz0iY2xvY2stdGltZSIgaWQ9ImNsb2NrLXRpbWUiPjwvZGl2PgogICAgICA8ZGl2IGNsYXNzPSJjbG9jay1kYXRlIiBpZD0iY2xvY2stZGF0ZSI+PC9kaXY+CiAgICA8L3NlY3Rpb24+CgogICAgPGRpdiBpZD0iZWRpdC1tb2RlLWJhciIgY2xhc3M9ImVkaXQtbW9kZS1iYXIiIGhpZGRlbj48c3Bhbj5FZGl0aW5nIHNob3J0Y3V0cyDigJQgdGFwIGFuIGljb24gdG8gZWRpdDwvc3Bhbj48YnV0dG9uIGlkPSJmaW5pc2gtZWRpdGluZyIgdHlwZT0iYnV0dG9uIj5Eb25lPC9idXR0b24+PC9kaXY+CiAgICA8ZGl2IGNsYXNzPSJzaG9ydGN1dHMiIGlkPSJzaG9ydGN1dHMiPjwvZGl2PjxuYXYgaWQ9InBhZ2UtZG90cyIgYXJpYS1sYWJlbD0iU2hvcnRjdXQgcGFnZXMiIGhpZGRlbj48L25hdj4KICAgIDxidXR0b24gdHlwZT0iYnV0dG9uIiBjbGFzcz0ic2V0dGluZ3MtaGFuZGxlLXRyaWdnZXIiIGlkPSJvcGVuLXNldHRpbmdzIiBhcmlhLWxhYmVsPSJPcGVuIHNldHRpbmdzIiBhcmlhLWNvbnRyb2xzPSJzZXR0aW5ncy1zaGVldCIgYXJpYS1leHBhbmRlZD0iZmFsc2UiPjxzdmcgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0EwQTBBMCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIzIi8+PHBhdGggZD0iTTE5LjQgMTVhMS42NSAxLjY1IDAgMCAwIC4zMyAxLjgybC0xLjkxIDEuOTFBMS42NSAxLjY1IDAgMCAwIDE2IDE4LjRhMS42NSAxLjY1IDAgMCAwLTEgMS41MVYyMUg5di0xLjA5QTEuNjUgMS42NSAwIDAgMCA4IDE4LjRhMS42NSAxLjY1IDAgMCAwLTEuODIuMzNsLTEuOTEtMS45MUExLjY1IDEuNjUgMCAwIDAgNC42IDE1YTEuNjUgMS42NSAwIDAgMC0xLjUxLTFIMnYtNGgxLjA5QTEuNjUgMS42NSAwIDAgMCA0LjYgOWExLjY1IDEuNjUgMCAwIDAtLjMzLTEuODJsMS45MS0xLjkxQTEuNjUgMS42NSAwIDAgMCA4IDUuNmExLjY1IDEuNjUgMCAwIDAgMS0xLjUxVjNoNnYxLjA5YTEuNjUgMS42NSAwIDAgMCAxIDEuNTEgMS42NSAxLjY1IDAgMCAwIDEuODItLjMzbDEuOTEgMS45MUExLjY1IDEuNjUgMCAwIDAgMTkuNCA5YTEuNjUgMS42NSAwIDAgMCAxLjUxIDFIMjJ2NGgtMS4wOUExLjY1IDEuNjUgMCAwIDAgMTkuNCAxNVoiLz48L3N2Zz48L2J1dHRvbj4KICA8L21haW4+CgoKICA8ZGl2IGNsYXNzPSJzaGVldC1iYWNrZHJvcCIgaWQ9InNoZWV0LWJhY2tkcm9wIiBoaWRkZW4+PC9kaXY+CiAgPHNlY3Rpb24gY2xhc3M9InNldHRpbmdzLXNoZWV0IiBpZD0ic2V0dGluZ3Mtc2hlZXQiIHJvbGU9ImRpYWxvZyIgYXJpYS1tb2RhbD0idHJ1ZSIgYXJpYS1sYWJlbD0iTlRQdXJlIHNldHRpbmdzIiBhcmlhLWhpZGRlbj0idHJ1ZSIgaW5lcnQ+CiAgICA8ZGl2IGNsYXNzPSJzaGVldC1icmFuZCI+PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iTlRQdXJlIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTYwIj48cmVjdCB4PSI4IiB5PSI4IiB3aWR0aD0iMTQ0IiBoZWlnaHQ9IjE0NCIgcng9IjMyIiBmaWxsPSIjMDgwYTBmIi8+PHBhdGggZD0iTTQzIDExNiBWNDQgSDU3IEwxMDMgOTggVjQ0IEgxMTggVjExNiBIMTAzIEw1OCA2MiBWMTE2WiIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjEwMyIgeT0iNDQiIHdpZHRoPSIxNSIgaGVpZ2h0PSIzNSIgZmlsbD0iIzE3NTVkMSIvPjxjaXJjbGUgY3g9IjEzMCIgY3k9IjExNiIgcj0iNSIgZmlsbD0iIzE3NTVkMSIvPjwvc3ZnPjwvZGl2PgogICAgPGJ1dHRvbiBjbGFzcz0ic2hlZXQtY2xvc2UiIGlkPSJjbG9zZS1zZXR0aW5ncyIgYXJpYS1sYWJlbD0iQ2xvc2Ugc2V0dGluZ3MiPsOXPC9idXR0b24+CiAgICA8aWZyYW1lIGlkPSJzZXR0aW5ncy1mcmFtZSIgdGl0bGU9Ik5UUHVyZSBzZXR0aW5ncyIgZGF0YS1zcmM9InNldHRpbmdzLmh0bWw/cGFuZWw9MSZ2PTMzM2ZpbmFsIj48L2lmcmFtZT4KICA8L3NlY3Rpb24+CiAgPHNjcmlwdCBzcmM9InNoZWV0LmpzP3Y9MzMzLXJlY292ZXJ5MSIgZGVmZXI+PC9zY3JpcHQ+CiAgPGRpdiBjbGFzcz0ibW9kYWwtb3ZlcmxheSIgaWQ9Im1vZGFsIiBoaWRkZW4+CiAgICA8c2VjdGlvbiBjbGFzcz0ibW9kYWwiIHJvbGU9ImRpYWxvZyIKICAgICAgYXJpYS1tb2RhbD0idHJ1ZSIgYXJpYS1sYWJlbGxlZGJ5PSJtb2RhbC10aXRsZSI+CgogICAgICA8ZGl2IGNsYXNzPSJtb2RhbC1oZWFkZXIiPgogICAgICAgIDxoMiBpZD0ibW9kYWwtdGl0bGUiPkFkZCBzaG9ydGN1dDwvaDI+CiAgICAgICAgPGJ1dHRvbiBjbGFzcz0iY2xvc2UtYnV0dG9uIiBpZD0iY2xvc2UtbW9kYWwiCiAgICAgICAgICBhcmlhLWxhYmVsPSJDbG9zZSI+w5c8L2J1dHRvbj4KICAgICAgPC9kaXY+CgogICAgICA8ZGl2IGlkPSJhZGQtdHlwZSIgY2xhc3M9ImFkZC10eXBlIiBoaWRkZW4gcm9sZT0iZ3JvdXAiIGFyaWEtbGFiZWw9Ikl0ZW0gdHlwZSI+CjxidXR0b24gdHlwZT0iYnV0dG9uIiBpZD0idHlwZS1zaG9ydGN1dCIgYXJpYS1wcmVzc2VkPSJ0cnVlIj48c3ZnIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMS42Ij48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSI5Ii8+PGVsbGlwc2UgY3g9IjEyIiBjeT0iMTIiIHJ4PSI0IiByeT0iOSIvPjxwYXRoIGQ9Ik0zIDEyaDE4Ii8+PC9zdmc+U2hvcnRjdXQ8L2J1dHRvbj4KPGJ1dHRvbiB0eXBlPSJidXR0b24iIGlkPSJ0eXBlLWZvbGRlciIgYXJpYS1wcmVzc2VkPSJmYWxzZSI+PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTMgN1Y1aDdsMiAzaDl2MTJIM3oiLz48L3N2Zz5Gb2xkZXI8L2J1dHRvbj48L2Rpdj4KPGZvcm0gaWQ9ImZvbGRlci1jcmVhdGUtZm9ybSIgaGlkZGVuPjxsYWJlbCBmb3I9Im5ldy1mb2xkZXItbmFtZSI+Rm9sZGVyIG5hbWU8L2xhYmVsPjxpbnB1dCBpZD0ibmV3LWZvbGRlci1uYW1lIiBtYXhsZW5ndGg9IjMwIiByZXF1aXJlZCBwbGFjZWhvbGRlcj0iRW50ZXIgZm9sZGVyIG5hbWUiPjxwIGNsYXNzPSJmb3JtLWVycm9yIiBpZD0iZm9sZGVyLWNyZWF0ZS1lcnJvciIgcm9sZT0ic3RhdHVzIj48L3A+PGRpdiBjbGFzcz0ibW9kYWwtYWN0aW9ucyI+PGJ1dHRvbiB0eXBlPSJidXR0b24iIGNsYXNzPSJjYW5jZWwtYnV0dG9uIiBpZD0iZm9sZGVyLWNyZWF0ZS1jYW5jZWwiPkNhbmNlbDwvYnV0dG9uPjxidXR0b24gdHlwZT0ic3VibWl0IiBjbGFzcz0ic2F2ZS1idXR0b24iPkNyZWF0ZSBmb2xkZXI8L2J1dHRvbj48L2Rpdj48L2Zvcm0+Cjxmb3JtIGlkPSJzaG9ydGN1dC1mb3JtIj4KICAgICAgICA8bGFiZWwgZm9yPSJzaXRlLW5hbWUiPk5hbWU8L2xhYmVsPgogICAgICAgIDxpbnB1dCBpZD0ic2l0ZS1uYW1lIiB0eXBlPSJ0ZXh0IgogICAgICAgICAgcGxhY2Vob2xkZXI9IkVudGVyIG5hbWUiIG1heGxlbmd0aD0iMzAiIHJlcXVpcmVkPgoKICAgICAgICA8bGFiZWwgZm9yPSJzaXRlLXVybCI+V2Vic2l0ZSBVUkw8L2xhYmVsPgogICAgICAgIDxpbnB1dCBpZD0ic2l0ZS11cmwiIHR5cGU9InRleHQiCiAgICAgICAgICBwbGFjZWhvbGRlcj0iRW50ZXIgVVJMIiBpbnB1dG1vZGU9InVybCIgcmVxdWlyZWQ+CgogICAgICAgIDxsYWJlbCBmb3I9Imljb24tc291cmNlLXRyaWdnZXIiPlNob3J0Y3V0IGljb248L2xhYmVsPgogICAgICAgIDxzZWxlY3QgaWQ9Imljb24tc291cmNlIiBjbGFzcz0iaWNvbi1zb3VyY2UtbmF0aXZlIiB0YWJpbmRleD0iLTEiIGFyaWEtaGlkZGVuPSJ0cnVlIj4KICAgICAgICAgIDxvcHRpb24gdmFsdWU9ImZhdmljb24iPkF1dG9tYXRpYzwvb3B0aW9uPgogICAgICAgICAgPG9wdGlvbiB2YWx1ZT0ia2l3aSI+S2l3aTwvb3B0aW9uPjxvcHRpb24gdmFsdWU9Imdvb2dsZSI+R29vZ2xlPC9vcHRpb24+PG9wdGlvbiB2YWx1ZT0id2Vic2l0ZSI+V2Vic2l0ZSBmYXZpY29uPC9vcHRpb24+PG9wdGlvbiB2YWx1ZT0ibGVnYWN5IiBoaWRkZW4+RXhpc3RpbmcgaWNvbiBVUkw8L29wdGlvbj4KICAgICAgICAgIDxvcHRpb24gdmFsdWU9InVwbG9hZCI+VXBsb2FkIGltYWdlPC9vcHRpb24+CiAgICAgICAgPC9zZWxlY3Q+CiAgICAgICAgPGRpdiBjbGFzcz0iaWNvbi1zb3VyY2UtcGlja2VyIiBpZD0iaWNvbi1zb3VyY2UtcGlja2VyIj4KICAgICAgICAgIDxidXR0b24gdHlwZT0iYnV0dG9uIiBpZD0iaWNvbi1zb3VyY2UtdHJpZ2dlciIgYXJpYS1oYXNwb3B1cD0ibGlzdGJveCIgYXJpYS1leHBhbmRlZD0iZmFsc2UiPkF1dG9tYXRpYzwvYnV0dG9uPgogICAgICAgICAgPGRpdiBpZD0iaWNvbi1zb3VyY2UtbWVudSIgcm9sZT0ibGlzdGJveCIgaGlkZGVuPgogICAgICAgICAgICA8YnV0dG9uIHR5cGU9ImJ1dHRvbiIgcm9sZT0ib3B0aW9uIiBkYXRhLXNvdXJjZT0iZmF2aWNvbiIgYXJpYS1zZWxlY3RlZD0idHJ1ZSI+QXV0b21hdGljPC9idXR0b24+CiAgICAgICAgICAgIDxidXR0b24gdHlwZT0iYnV0dG9uIiByb2xlPSJvcHRpb24iIGRhdGEtc291cmNlPSJraXdpIj5LaXdpPC9idXR0b24+PGJ1dHRvbiB0eXBlPSJidXR0b24iIHJvbGU9Im9wdGlvbiIgZGF0YS1zb3VyY2U9Imdvb2dsZSI+R29vZ2xlPC9idXR0b24+PGJ1dHRvbiB0eXBlPSJidXR0b24iIHJvbGU9Im9wdGlvbiIgZGF0YS1zb3VyY2U9IndlYnNpdGUiPldlYnNpdGUgZmF2aWNvbjwvYnV0dG9uPjxidXR0b24gdHlwZT0iYnV0dG9uIiByb2xlPSJvcHRpb24iIGRhdGEtc291cmNlPSJsZWdhY3kiIGhpZGRlbj5FeGlzdGluZyBpY29uIFVSTDwvYnV0dG9uPgogICAgICAgICAgICA8YnV0dG9uIHR5cGU9ImJ1dHRvbiIgcm9sZT0ib3B0aW9uIiBkYXRhLXNvdXJjZT0idXBsb2FkIiBhcmlhLXNlbGVjdGVkPSJmYWxzZSI+VXBsb2FkIGltYWdlPC9idXR0b24+CiAgICAgICAgICA8L2Rpdj4KICAgICAgICA8L2Rpdj4KICAgICAgICA8ZGl2IGlkPSJpY29uLXVwbG9hZC13cmFwIiBoaWRkZW4+CiAgICAgICAgICA8bGFiZWwgZm9yPSJpY29uLXVwbG9hZCI+Q2hvb3NlIGFuIGltYWdlIChQTkcsIEpQRyBvciBXZWJQKTwvbGFiZWw+CiAgICAgICAgICA8aW5wdXQgaWQ9Imljb24tdXBsb2FkIiB0eXBlPSJmaWxlIiBhY2NlcHQ9ImltYWdlL3BuZyxpbWFnZS9qcGVnLGltYWdlL3dlYnAiPgogICAgICAgICAgPHNtYWxsPkltYWdlcyBhcmUgcmVzaXplZCBsb2NhbGx5IHRvIDk2IMOXIDk2IHBpeGVscyBmb3Igc3RvcmFnZSBhbmQgYmFja3Vwcy48L3NtYWxsPgogICAgICAgIDwvZGl2PgogICAgICAgIDxkaXYgaWQ9InNob3J0Y3V0LWdyb3VwLXdyYXAiIGhpZGRlbj48bGFiZWwgZm9yPSJzaG9ydGN1dC1ncm91cCI+U2hvcnRjdXQgZ3JvdXA8L2xhYmVsPjxzZWxlY3QgaWQ9InNob3J0Y3V0LWdyb3VwIj48L3NlbGVjdD48L2Rpdj4KICAgICAgICA8ZGl2IGNsYXNzPSJpY29uLXByZXZpZXctcm93Ij48c3Bhbj5QcmV2aWV3PC9zcGFuPjxidXR0b24gdHlwZT0iYnV0dG9uIiBpZD0icmVmcmVzaC1pY29uIj5SZWZyZXNoIGljb248L2J1dHRvbj48aW1nIGlkPSJpY29uLXByZXZpZXciIGFsdD0iSWNvbiBwcmV2aWV3Ij48L2Rpdj4KICAgICAgICA8ZGl2IGNsYXNzPSJhZGFwdGl2ZS1lZGl0b3IiPjxsYWJlbCBmb3I9InRpbGUtYXV0byI+PGlucHV0IHR5cGU9ImNoZWNrYm94IiBpZD0idGlsZS1hdXRvIiBjaGVja2VkPiBBdXRvbWF0aWMgdGlsZSBiYWNrZ3JvdW5kPC9sYWJlbD48bGFiZWwgZm9yPSJ0aWxlLWNvbG9yIj5DdXN0b20gdGlsZSBjb2xvdXI8L2xhYmVsPjxpbnB1dCB0eXBlPSJjb2xvciIgaWQ9InRpbGUtY29sb3IiIHZhbHVlPSIjMjUyNjJiIiBkaXNhYmxlZD48c21hbGw+VXNlZCB3aXRoIEZ1bGwgVGlsZXMuPC9zbWFsbD48L2Rpdj48cCBjbGFzcz0iZm9ybS1lcnJvciIgaWQ9ImZvcm0tZXJyb3IiPjwvcD4KCiAgICAgICAgPGRpdiBjbGFzcz0ibW9kYWwtYWN0aW9ucyI+CiAgICAgICAgICA8YnV0dG9uIHR5cGU9ImJ1dHRvbiIgY2xhc3M9InJlbW92ZS1idXR0b24iCiAgICAgICAgICAgIGlkPSJyZW1vdmUtc2hvcnRjdXQiIGhpZGRlbj5SZW1vdmU8L2J1dHRvbj4KICAgICAgICAgIDxidXR0b24gdHlwZT0iYnV0dG9uIiBjbGFzcz0iY2FuY2VsLWJ1dHRvbiIKICAgICAgICAgICAgaWQ9ImNhbmNlbC1tb2RhbCI+Q2FuY2VsPC9idXR0b24+CiAgICAgICAgICA8YnV0dG9uIHR5cGU9InN1Ym1pdCIgY2xhc3M9InNhdmUtYnV0dG9uIj5TYXZlPC9idXR0b24+CiAgICAgICAgPC9kaXY+CiAgICAgIDwvZm9ybT4KICAgIDwvc2VjdGlvbj4KICA8L2Rpdj4KPGRpdiBpZD0id2FsbC1hZGp1c3QiIGhpZGRlbiByb2xlPSJkaWFsb2ciIGFyaWEtbW9kYWw9InRydWUiIGFyaWEtbGFiZWw9IkFkanVzdCB3YWxscGFwZXIiPjxkaXYgY2xhc3M9IndhbGwtYWRqdXN0LXRvb2xzIj48cCBjbGFzcz0id2FsbC1hZGp1c3QtaGludCI+UGluY2ggdG8gem9vbSDCtyBEcmFnIHRvIG1vdmU8L3A+PGxhYmVsIGNsYXNzPSJ3YWxsLWFkanVzdC1sYWJlbCIgZm9yPSJ3YWxsLXpvb20iPlpvb208L2xhYmVsPjxpbnB1dCBpZD0id2FsbC16b29tIiB0eXBlPSJyYW5nZSIgbWluPSIxIiBtYXg9IjMwMCIgc3RlcD0iYW55IiB2YWx1ZT0iMTAwIj48bGFiZWwgY2xhc3M9IndhbGwtYWRqdXN0LWxhYmVsIiBmb3I9IndhbGwtZGltIj5XYWxscGFwZXIgZGltbWluZyA8b3V0cHV0IGlkPSJ3YWxsLWRpbS1vdXQiIGZvcj0id2FsbC1kaW0iPjM1JTwvb3V0cHV0PjwvbGFiZWw+PGlucHV0IGlkPSJ3YWxsLWRpbSIgdHlwZT0icmFuZ2UiIG1pbj0iMCIgbWF4PSI5MCIgc3RlcD0iNSIgdmFsdWU9IjM1Ij48ZGl2PjxidXR0b24gaWQ9IndhbGwtZml0Ij5GaXQ8L2J1dHRvbj48YnV0dG9uIGlkPSJ3YWxsLWNhbmNlbCI+Q2FuY2VsPC9idXR0b24+PGJ1dHRvbiBpZD0id2FsbC1yZXNldCI+UmVzZXQ8L2J1dHRvbj48YnV0dG9uIGlkPSJ3YWxsLXNhdmUiPlNhdmU8L2J1dHRvbj48L2Rpdj48c21hbGwgaWQ9IndhbGwtYWRqdXN0LWVycm9yIiByb2xlPSJzdGF0dXMiPjwvc21hbGw+PC9kaXY+PC9kaXY+PGRpdiBjbGFzcz0ibW9kYWwtb3ZlcmxheSIgaWQ9ImZvbGRlci1vdmVybGF5IiBoaWRkZW4+PHNlY3Rpb24gY2xhc3M9Im1vZGFsIGZvbGRlci1wYW5lbCIgcm9sZT0iZGlhbG9nIiBhcmlhLW1vZGFsPSJ0cnVlIiBhcmlhLWxhYmVsbGVkYnk9ImZvbGRlci10aXRsZSI+PGRpdiBjbGFzcz0ibW9kYWwtaGVhZGVyIj48aDIgaWQ9ImZvbGRlci10aXRsZSI+Rm9sZGVyPC9oMj48YnV0dG9uIHR5cGU9ImJ1dHRvbiIgY2xhc3M9ImNsb3NlLWJ1dHRvbiIgaWQ9ImZvbGRlci1jbG9zZSIgYXJpYS1sYWJlbD0iQ2xvc2UiPsOXPC9idXR0b24+PC9kaXY+PGRpdiBpZD0iZm9sZGVyLWl0ZW1zIj48L2Rpdj48ZGl2IGlkPSJmb2xkZXItdG9vbHMiIGhpZGRlbj48ZGl2IGlkPSJmb2xkZXItZ3JvdXAtd3JhcCIgaGlkZGVuPjxsYWJlbCBmb3I9ImZvbGRlci1ncm91cCI+U2hvcnRjdXQgZ3JvdXA8L2xhYmVsPjxzZWxlY3QgaWQ9ImZvbGRlci1ncm91cCI+PC9zZWxlY3Q+PC9kaXY+PGxhYmVsIGZvcj0iZm9sZGVyLW5hbWUiPkZvbGRlciBuYW1lPC9sYWJlbD48aW5wdXQgaWQ9ImZvbGRlci1uYW1lIiBtYXhsZW5ndGg9IjMwIj48YnV0dG9uIHR5cGU9ImJ1dHRvbiIgaWQ9ImZvbGRlci1yZW5hbWUiPlNhdmUgbmFtZTwvYnV0dG9uPjxsYWJlbCBmb3I9ImZvbGRlci1waWNrIj5Nb3ZlIGEgc2hvcnRjdXQgZnJvbSB0aGlzIHBhZ2U8L2xhYmVsPjxzZWxlY3QgaWQ9ImZvbGRlci1waWNrIj48L3NlbGVjdD48YnV0dG9uIHR5cGU9ImJ1dHRvbiIgaWQ9ImZvbGRlci1tb3ZlIj5Nb3ZlIGludG8gZm9sZGVyPC9idXR0b24+PGxhYmVsIGZvcj0iZm9sZGVyLW5ldy1uYW1lIj5OZXcgc2hvcnRjdXQgbmFtZTwvbGFiZWw+PGlucHV0IGlkPSJmb2xkZXItbmV3LW5hbWUiIG1heGxlbmd0aD0iMzAiPjxsYWJlbCBmb3I9ImZvbGRlci1uZXctdXJsIj5XZWJzaXRlIFVSTDwvbGFiZWw+PGlucHV0IGlkPSJmb2xkZXItbmV3LXVybCIgaW5wdXRtb2RlPSJ1cmwiPjxidXR0b24gdHlwZT0iYnV0dG9uIiBpZD0iZm9sZGVyLWFkZCI+QWRkIHNob3J0Y3V0PC9idXR0b24+PGJ1dHRvbiB0eXBlPSJidXR0b24iIGlkPSJmb2xkZXItZGVsZXRlIj5EaXNzb2x2ZSBmb2xkZXI8L2J1dHRvbj48L2Rpdj48cCBpZD0iZm9sZGVyLXN0YXR1cyIgcm9sZT0ic3RhdHVzIj48L3A+PGJ1dHRvbiB0eXBlPSJidXR0b24iIGlkPSJmb2xkZXItZWRpdCI+TWFuYWdlIGZvbGRlcjwvYnV0dG9uPjwvc2VjdGlvbj48L2Rpdj48L2JvZHk+CjwvaHRtbD4K","sheet.js":"InVzZSBzdHJpY3QiOwooKCkgPT4gewogIGNvbnN0IHRyaWdnZXIgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnb3Blbi1zZXR0aW5ncycpOwogIGNvbnN0IHBhbmVsID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3NldHRpbmdzLXNoZWV0Jyk7CiAgY29uc3QgYmFja2Ryb3AgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnc2hlZXQtYmFja2Ryb3AnKTsKICBjb25zdCBjbG9zZUJ1dHRvbiA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdjbG9zZS1zZXR0aW5ncycpOwogIGNvbnN0IGZyYW1lID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3NldHRpbmdzLWZyYW1lJyk7CiAgY29uc3Qgc291cmNlID0gZnJhbWUuZGF0YXNldC5zcmM7CiAgY29uc3QgdGFyZ2V0ID0gbmV3IFVSTChzb3VyY2UsIGxvY2F0aW9uLmhyZWYpOwogIGxldCBvcGVuID0gZmFsc2UsIHBlbmRpbmcgPSBmYWxzZSwgc3RhcnRlZCA9IGZhbHNlLCByZWFkeSA9IG51bGwsIGZyYW1lUmVwb3J0ZWQgPSBudWxsOwogIGxldCBzZXR0bGVUYXNrID0gMCwgb3BlblRpbWVyID0gMDsKICBjb25zdCB2aXNpYmxlID0gKCkgPT4gZG9jdW1lbnQudmlzaWJpbGl0eVN0YXRlICE9PSAnaGlkZGVuJzsKCiAgLy8gU2V0dGluZ3MgYXJlIGxvYWRlZCBvbiBkZW1hbmQsIHRoZW4gcmV0YWluZWQgZm9yIGZhc3QgcmVwZWF0IG9wZW5pbmdzLgogIGZ1bmN0aW9uIHN0YXJ0RnJhbWUocmV0cnkgPSBmYWxzZSkgewogICAgaWYgKCFyZXRyeSAmJiBzdGFydGVkKSByZXR1cm47CiAgICBpZiAoc2V0dGxlVGFzaykgY2FuY2VsQW5pbWF0aW9uRnJhbWUoc2V0dGxlVGFzayk7CiAgICBzZXR0bGVUYXNrID0gMDsKICAgIHN0YXJ0ZWQgPSB0cnVlOwogICAgcmVhZHkgPSBmcmFtZVJlcG9ydGVkID0gbnVsbDsKICAgIGZyYW1lLnNyYyA9IHNvdXJjZTsKICAgIGRlbGV0ZSBmcmFtZS5kYXRhc2V0LnNyYzsKICB9CgogIC8vIE9ubHkgdHJ1c3QgdGhlIGV4cGVjdGVkIHNhbWUtb3JpZ2luIHNldHRpbmdzIGRvY3VtZW50OyB0aGUgaWZyYW1lJ3MgaW5pdGlhbAogIC8vIGFib3V0OmJsYW5rIGxvYWQgKG9yIGEgZmFpbGVkIG5hdmlnYXRpb24pIG11c3Qgbm90IG1hcmsgaXQgYXMgcmVhZHkuCiAgZnVuY3Rpb24gc2V0dGluZ3NEb2N1bWVudCgpIHsKICAgIHRyeSB7CiAgICAgIGNvbnN0IHVybCA9IG5ldyBVUkwoZnJhbWUuY29udGVudFdpbmRvdy5sb2NhdGlvbi5ocmVmKTsKICAgICAgY29uc3QgZG9jID0gZnJhbWUuY29udGVudERvY3VtZW50OwogICAgICBpZiAodXJsLm9yaWdpbiA9PT0gdGFyZ2V0Lm9yaWdpbiAmJiB1cmwucGF0aG5hbWUgPT09IHRhcmdldC5wYXRobmFtZSAmJgogICAgICAgICAgZG9jPy5yZWFkeVN0YXRlICE9PSAnbG9hZGluZycgJiYgZG9jPy5ib2R5ICYmIGRvYy5nZXRFbGVtZW50QnlJZCgndGFiLWdlbmVyYWwnKSkgcmV0dXJuIGRvYzsKICAgIH0gY2F0Y2gge30KICAgIHJldHVybiBudWxsOwogIH0KICBmdW5jdGlvbiBpbml0aWFsaXNlZCgpIHsKICAgIGNvbnN0IGRvYyA9IHNldHRpbmdzRG9jdW1lbnQoKTsKICAgIHJldHVybiBkb2MgJiYgKGZyYW1lUmVwb3J0ZWQgPT09IGRvYyB8fCBkb2MucmVhZHlTdGF0ZSA9PT0gJ2NvbXBsZXRlJykgPyBkb2MgOiBudWxsOwogIH0KICBmdW5jdGlvbiBzZXRIZWlnaHQoaGVpZ2h0KSB7CiAgICBpZiAoIU51bWJlci5pc0Zpbml0ZShoZWlnaHQpIHx8IGhlaWdodCA8PSAwKSByZXR1cm47CiAgICBwYW5lbC5zdHlsZS5zZXRQcm9wZXJ0eSgnLS1udHBhbS1zaGVldC1oZWlnaHQnLCBNYXRoLm1heCgyNDAsIE1hdGguY2VpbChoZWlnaHQpKzM2KSsncHgnKTsKICB9CiAgZnVuY3Rpb24gbWVhc3VyZSgpIHsKICAgIGNvbnN0IGRvYyA9IHNldHRpbmdzRG9jdW1lbnQoKTsKICAgIGlmIChkb2M/LmJvZHkub2Zmc2V0SGVpZ2h0ID4gMCkgc2V0SGVpZ2h0KGRvYy5ib2R5Lm9mZnNldEhlaWdodCs2KTsKICB9CiAgZnVuY3Rpb24gY2FuY2VsUGVuZGluZygpIHsKICAgIHBlbmRpbmcgPSBmYWxzZTsKICAgIGlmIChvcGVuVGltZXIpIGNsZWFyVGltZW91dChvcGVuVGltZXIpOwogICAgb3BlblRpbWVyID0gMDsKICAgIHRyaWdnZXIucmVtb3ZlQXR0cmlidXRlKCdhcmlhLWJ1c3knKTsKICB9CiAgZnVuY3Rpb24gcmV2ZWFsKCkgewogICAgaWYgKG9wZW4gfHwgIXZpc2libGUoKSB8fCBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKCdtYWluJyk/LmluZXJ0KSB7IGNhbmNlbFBlbmRpbmcoKTsgcmV0dXJuOyB9CiAgICBjYW5jZWxQZW5kaW5nKCk7CiAgICAvLyBSZXNvbHZlIHRoZSBjdXJyZW50IGludHJpbnNpYyBoZWlnaHQgd2hpbGUgdGhlIHBhbmVsIGlzIHN0aWxsIG9mZnNjcmVlbi4KICAgIG1lYXN1cmUoKTsKICAgIG9wZW4gPSB0cnVlOwogICAgYmFja2Ryb3AuaGlkZGVuID0gZmFsc2U7CiAgICBwYW5lbC5pbmVydCA9IGZhbHNlOwogICAgcGFuZWwuc2V0QXR0cmlidXRlKCdhcmlhLWhpZGRlbicsJ2ZhbHNlJyk7CiAgICB0cmlnZ2VyLnNldEF0dHJpYnV0ZSgnYXJpYS1leHBhbmRlZCcsJ3RydWUnKTsKICAgIHJlcXVlc3RBbmltYXRpb25GcmFtZSgoKSA9PiB7IGlmIChvcGVuKSBwYW5lbC5jbGFzc0xpc3QuYWRkKCdpcy1vcGVuJyk7IH0pOwogICAgd2luZG93Lk5UUHVyZUxheWVycz8uZW50ZXIocGFuZWwsY2xvc2VCdXR0b24sY2xvc2VTZXR0aW5ncyk7CiAgfQogIGZ1bmN0aW9uIGNsb3NlU2V0dGluZ3MoKSB7CiAgICBjYW5jZWxQZW5kaW5nKCk7CiAgICBpZiAoIW9wZW4pIHJldHVybjsKICAgIG9wZW4gPSBmYWxzZTsKICAgIHBhbmVsLmNsYXNzTGlzdC5yZW1vdmUoJ2lzLW9wZW4nKTsKICAgIGJhY2tkcm9wLmhpZGRlbiA9IHRydWU7CiAgICBwYW5lbC5pbmVydCA9IHRydWU7CiAgICBwYW5lbC5zZXRBdHRyaWJ1dGUoJ2FyaWEtaGlkZGVuJywndHJ1ZScpOwogICAgdHJpZ2dlci5zZXRBdHRyaWJ1dGUoJ2FyaWEtZXhwYW5kZWQnLCdmYWxzZScpOwogICAgd2luZG93Lk5UUHVyZUxheWVycz8ubGVhdmUocGFuZWwpOwogIH0KICBmdW5jdGlvbiBtYXJrUmVhZHkoKSB7CiAgICBpZiAoKHJlYWR5ICYmIHJlYWR5ID09PSBzZXR0aW5nc0RvY3VtZW50KCkpIHx8IHNldHRsZVRhc2sgfHwgIWluaXRpYWxpc2VkKCkpIHJldHVybjsKICAgIC8vIFRoZSBoZWlnaHQgbWVzc2FnZS9sb2FkIG1lYW5zIGNvbnRyb2xzIGFyZSBib3VuZC4gR2l2ZSBpbml0aWFsIGxheW91dAogICAgLy8gYW5kIGV4dGVuc2lvbiBpbnRlZ3JhdGlvbiBhIHBhaW50IGJlZm9yZSBzaG93aW5nIHRoZSBwYW5lbC4KICAgIHNldHRsZVRhc2sgPSByZXF1ZXN0QW5pbWF0aW9uRnJhbWUoKCkgPT4gewogICAgICBzZXR0bGVUYXNrID0gcmVxdWVzdEFuaW1hdGlvbkZyYW1lKCgpID0+IHsKICAgICAgICBzZXR0bGVUYXNrID0gMDsKICAgICAgICBjb25zdCBkb2MgPSBpbml0aWFsaXNlZCgpOwogICAgICAgIGlmICghZG9jKSByZXR1cm47CiAgICAgICAgcmVhZHkgPSBkb2M7CiAgICAgICAgbWVhc3VyZSgpOwogICAgICAgIGlmIChwZW5kaW5nKSByZXZlYWwoKTsKICAgICAgfSk7CiAgICB9KTsKICB9CiAgZnVuY3Rpb24gd2FpdEZvckZyYW1lKHJldHJpZWQgPSBmYWxzZSkgewogICAgb3BlblRpbWVyID0gc2V0VGltZW91dCgoKSA9PiB7CiAgICAgIG9wZW5UaW1lciA9IDA7CiAgICAgIGlmICghcGVuZGluZykgcmV0dXJuOwogICAgICBjb25zdCBkb2MgPSBpbml0aWFsaXNlZCgpOwogICAgICBpZiAoZG9jKSB7IHJlYWR5ID0gZG9jOyByZXZlYWwoKTsgcmV0dXJuOyB9CiAgICAgIGlmICghcmV0cmllZCkgewogICAgICAgIC8vIFJldHJ5IG9uY2Ugb25seSB3aGlsZSB0aGlzIG9wZW5pbmcgaXMgc3RpbGwgcmVxdWVzdGVkLgogICAgICAgIHN0YXJ0RnJhbWUodHJ1ZSk7CiAgICAgICAgbWFya1JlYWR5KCk7CiAgICAgICAgd2FpdEZvckZyYW1lKHRydWUpOwogICAgICAgIHJldHVybjsKICAgICAgfQogICAgICBjYW5jZWxQZW5kaW5nKCk7CiAgICAgIHN0YXJ0ZWQgPSBmYWxzZTsKICAgICAgcmVhZHkgPSBmcmFtZVJlcG9ydGVkID0gbnVsbDsKICAgICAgd2luZG93Lm50cE5vdGljZT8uKCdTZXR0aW5ncyBjb3VsZCBub3QgbG9hZC4gVGFwIFNldHRpbmdzIHRvIHJldHJ5LicpOwogICAgfSwgMzAwMCk7CiAgfQogIGZ1bmN0aW9uIHJlcXVlc3RPcGVuKCkgewogICAgaWYgKG9wZW4pIHJldHVybjsKICAgIGlmIChwZW5kaW5nKSB7IGNhbmNlbFBlbmRpbmcoKTsgcmV0dXJuOyB9CiAgICBjb25zdCBkb2MgPSBzZXR0aW5nc0RvY3VtZW50KCk7CiAgICBpZiAocmVhZHkgJiYgZG9jID09PSByZWFkeSkgeyByZXZlYWwoKTsgcmV0dXJuOyB9CiAgICAvLyBBIHByZXZpb3VzbHkgcmVhZHkgZnJhbWUgaGFzIGRpc2FwcGVhcmVkIG9yIG5hdmlnYXRlZCBhd2F5LiBEbyBub3QKICAgIC8vIHdhaXQgZm9yIGEgdGltZW91dCBiZWZvcmUgcmVjb3ZlcmluZyBpdC4KICAgIGNvbnN0IGxvc3QgPSAhIXJlYWR5ICYmICFkb2M7CiAgICByZWFkeSA9IG51bGw7CiAgICBwZW5kaW5nID0gdHJ1ZTsKICAgIHRyaWdnZXIuc2V0QXR0cmlidXRlKCdhcmlhLWJ1c3knLCd0cnVlJyk7CiAgICBzdGFydEZyYW1lKGxvc3QpOwogICAgbWFya1JlYWR5KCk7CiAgICB3YWl0Rm9yRnJhbWUoKTsKICB9CiAgZnJhbWUuYWRkRXZlbnRMaXN0ZW5lcignbG9hZCcsICgpID0+IHsKICAgIGNvbnN0IGRvYyA9IHNldHRpbmdzRG9jdW1lbnQoKTsKICAgIGlmIChyZWFkeSAmJiByZWFkeSAhPT0gZG9jKSB7CiAgICAgIHJlYWR5ID0gbnVsbDsKICAgICAgaWYgKCFkb2MgJiYgIXBlbmRpbmcpIHN0YXJ0ZWQgPSBmYWxzZTsKICAgIH0KICAgIGlmIChmcmFtZVJlcG9ydGVkICE9PSBkb2MpIGZyYW1lUmVwb3J0ZWQgPSBudWxsOwogICAgbWFya1JlYWR5KCk7CiAgfSk7CiAgd2luZG93LmFkZEV2ZW50TGlzdGVuZXIoJ21lc3NhZ2UnLCBldmVudCA9PiB7CiAgICBpZiAoZXZlbnQub3JpZ2luICE9PSBsb2NhdGlvbi5vcmlnaW4gfHwgZXZlbnQuc291cmNlICE9PSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnc2V0dGluZ3MtZnJhbWUnKS5jb250ZW50V2luZG93KSByZXR1cm47CiAgICBpZiAoZXZlbnQuZGF0YT8udHlwZSA9PT0gJ250cHVyZS1hZGp1c3Qtd2FsbHBhcGVyJykge3dpbmRvdy5zdGFydFdhbGxwYXBlckFkanVzdD8uKCkudGhlbihvaz0+e2lmKG9rKWNsb3NlU2V0dGluZ3MoKTt9KTt9CiAgICBpZiAoZXZlbnQuZGF0YT8udHlwZSA9PT0gJ250cHVyZS1wcmV2aWV3LXdhbGxwYXBlcicgJiYgdHlwZW9mIGV2ZW50LmRhdGEuaW1hZ2U9PT0nc3RyaW5nJykgewogICAgICB3aW5kb3cuc3RhcnRXYWxscGFwZXJBZGp1c3Q/LihldmVudC5kYXRhLmltYWdlKS50aGVuKG9rPT57CiAgICAgICAgaWYob2spY2xvc2VTZXR0aW5ncygpOwogICAgICAgIGVsc2UgZXZlbnQuc291cmNlLnBvc3RNZXNzYWdlKHt0eXBlOidudHB1cmUtd2FsbHBhcGVyLXJlc3VsdCcsc3RhdHVzOidlcnJvcid9LGxvY2F0aW9uLm9yaWdpbik7CiAgICAgIH0pOwogICAgfQogICAgaWYgKGV2ZW50LmRhdGE/LnR5cGUgPT09ICdudHBhbS1lZGl0LXNob3J0Y3V0cyd8fGV2ZW50LmRhdGE/LnR5cGUgPT09ICdudHB1cmUtZGlzbWlzcy1zZXR0aW5ncycpIGNsb3NlU2V0dGluZ3MoKTsKICAgIGlmIChldmVudC5kYXRhPy50eXBlID09PSAnbnRwYW0td2FsbHBhcGVyLXVwZGF0ZWQnKSB7CiAgICAgIHdpbmRvdy5hcHBseU50cFdhbGxwYXBlcj8uKCk7CiAgICB9CiAgICBpZiAoZXZlbnQuZGF0YT8udHlwZSA9PT0gJ250cGFtLXNldHRpbmdzLWhlaWdodCcgJiYgTnVtYmVyLmlzRmluaXRlKGV2ZW50LmRhdGEuaGVpZ2h0KSkgewogICAgICAvLyBDU1MgY2FwcyBhZ2FpbnN0IHRoZSBsaXZlIHZpZXdwb3J0LCBpbmNsdWRpbmcgbW9iaWxlIGJyb3dzZXIgdG9vbGJhcnMuCiAgICAgIHNldEhlaWdodChldmVudC5kYXRhLmhlaWdodCk7CiAgICAgIGNvbnN0IGRvYyA9IHNldHRpbmdzRG9jdW1lbnQoKTsKICAgICAgaWYgKGRvYykgZnJhbWVSZXBvcnRlZCA9IGRvYzsKICAgICAgbWFya1JlYWR5KCk7CiAgICB9CiAgfSk7CiAgdHJpZ2dlci5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsIHJlcXVlc3RPcGVuKTsKICBjbG9zZUJ1dHRvbi5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsIGNsb3NlU2V0dGluZ3MpOwogIGJhY2tkcm9wLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgY2xvc2VTZXR0aW5ncyk7CiAgLy8gQSBjb2xkIG9wZW4gY2FuIGJlIGNhbmNlbGxlZCB3aXRob3V0IGxlYXZpbmcgYSBsYXRlLW9wZW5pbmcgZGlhbG9nIGJlaGluZC4KICBkb2N1bWVudC5hZGRFdmVudExpc3RlbmVyKCdwb2ludGVyZG93bicsIGV2ZW50ID0+IHsKICAgIGlmIChwZW5kaW5nICYmICF0cmlnZ2VyLmNvbnRhaW5zKGV2ZW50LnRhcmdldCkpIGNhbmNlbFBlbmRpbmcoKTsKICB9LCB0cnVlKTsKICBkb2N1bWVudC5hZGRFdmVudExpc3RlbmVyKCdrZXlkb3duJywgZXZlbnQgPT4gewogICAgaWYgKHBlbmRpbmcgJiYgZXZlbnQua2V5ID09PSAnRXNjYXBlJykgeyBjYW5jZWxQZW5kaW5nKCk7IGV2ZW50LnByZXZlbnREZWZhdWx0KCk7IH0KICB9LCB0cnVlKTsKICBkb2N1bWVudC5hZGRFdmVudExpc3RlbmVyKCd2aXNpYmlsaXR5Y2hhbmdlJywgKCkgPT4gewogICAgaWYgKHZpc2libGUoKSkgeyBpZihzdGFydGVkKW1hcmtSZWFkeSgpOyB9CiAgICBlbHNlIGNhbmNlbFBlbmRpbmcoKTsKICB9KTsKICB3aW5kb3cuYWRkRXZlbnRMaXN0ZW5lcigncGFnZWhpZGUnLCAoKSA9PiB7CiAgICBjYW5jZWxQZW5kaW5nKCk7CiAgICBpZiAoc2V0dGxlVGFzaykgY2FuY2VsQW5pbWF0aW9uRnJhbWUoc2V0dGxlVGFzayk7CiAgICBzZXR0bGVUYXNrID0gMDsKICB9KTsKICB3aW5kb3cuYWRkRXZlbnRMaXN0ZW5lcigncGFnZXNob3cnLCAoKSA9PiB7IGlmKHN0YXJ0ZWQpbWFya1JlYWR5KCk7IH0pOwp9KSgpOwo="}
+          for path, data in patch.items():
+              Path(path).write_bytes(base64.b64decode(data))
+          PY
+      - name: Install Playwright and Chromium
+        run: |
+          python3 -m venv /tmp/ntpure-venv
+          /tmp/ntpure-venv/bin/pip install playwright==1.62.0
+          /tmp/ntpure-venv/bin/python -m playwright install --with-deps chromium
+          /tmp/ntpure-venv/bin/python -m playwright --version
+      - name: Test exact 3.3.3 recovery in Chromium
+        run: |
+          cat > /tmp/ntpure_browser_tests.py <<'PYTHON'
+          """Real browser tests for NTPure 3.3.3 recovery using only synthetic data."""
+          import hashlib
+          import json
+          import mimetypes
+          import os
+          import tempfile
+          import time
+          import zipfile
+          from pathlib import Path
+          from urllib.parse import unquote, urlsplit
+          from playwright.sync_api import sync_playwright, expect
+
+          ROOT = Path.cwd()
+          RESULTS = ROOT / "ntpure-browser-results"
+          RESULTS.mkdir(exist_ok=True)
+          TOUCH_WARNINGS = []
+          HOME = "https://slim5hady68.github.io/NTPure/"
+          EXT_ID = "alneclhfofpbbhjjkahmemkojoichibj"
+          EXT_ZIP = ROOT / "extension/NTPure-3.3.3-source.zip"
+          HASHES = {"sheet.js":"84e8b21eaef2f93cc752434763009429850ce8b108d37f06f07b0e52f83edbe0","index.html":"6b1620f23d33d94b2015a1823f109b51911d706a568dccdedf5bd61afbcbd1c0","menu-appearance.js":"c9ae8c07668e0d18563a32c37a39b7a1f42838504e59781329e1b98895ca581e","popup.js":"a444de41c4db7803b7e448f74d937a01cb3d515e238b587286bb0747cdda6f91","script.js":"3c91fc58499e0868465a9ce21f5b1fd5ec7acb79451e154b4e4412e1879f3516","themes.js":"5ac92bf8d8e393b9ef732aaadc8d54805462443a86abde09dd2f9b62248568b2","preferences.js":"218630fc650db3068f5b255d2edb10e1e0025ee0e03c25d24c2808cd8291d21f","popup.css":"bf621dec012ea6b397270162dc45bd58fbd1468f1bf2946ff1e8356374756e8d","sw.js":"e271b647b9118ec147dcd49fece851cb34f7b213378c2b14960d296484143c77","settings.html":"18579c421a814fefa8c076f68119deb9209aec973f243de322d4cfc453ae1e2d","wallpaper.js":"c0499f7df77d72ac5054aa0783ab29ef15f66ce2420f454288f4e74f9b58e80d","groups.js":"44347fc30d50bcf45d920d32dd0029d25e9cbe07f2fb85907b2564f19fd2d8f6","style.css":"abbfed2f5f2549ffa36989854656a7ee522753ec59474372e27f0b800f42068c","settings-ui.js":"199181c4a74308c46276852cb1a103d8a53d6282e0bf7029de7cdb2137f81fca","storage-commit.js":"3f3cbaf959642d8a3dd23564944038c647672bc70bd750f07e72b442b9586f8c","menu-appearance.css":"6f4dc667ad2a4b0a146375126948a316e47dade4764e1a1150a48418f3280a80","images/bbc-icon.svg":"eac5a1f892a98ec8cd1742e43f7a93184721b3a6480ac1cf481b282a044e617c","images/ntpure-sense-logo.svg":"cac487c92b877a0d0fbeed2dd8e5e01912a4967885e74f901fa316e629103cee","images/ntpure-recall-logo.png":"b33e2ee5d6172b1076a08410555cdd7d8a41de21bdd3bf83dc8acffdea1a0722","images/jt26ai-logo.png":"eafc7de087b47b6d91d9586ca33d97512620c75e614195c9e0bf188fc9c1885b","images/ntpure-recall-logo.svg":"7220002c1722fa6949111f288f403ce3fb9cafca230c2b5b929c8d8adadf9f0c","images/ntpure-logo.svg":"37a3a0c697e673073c39d5da9b684856a723be9efdd94b45542ec9c6edc76831","images/ntpure-sense-logo.png":"30c3aad3719d03d0c48ac7ff2bac0d141989bafebf8baa4cbe8494ca8fc2733f","images/greasyfork.svg":"ca96ac274e3cb1ff5e62bcb6bf917888256b28f8147a88405cfcaa0ae14c938d","images/glass-lens.svg":"3ff4482c174e58ea0bf4bc7a58b9ab652a0625d34928c5e27454c09bcb1eed48","images/ntpure-logo.png":"ef7300c1a15480eccd102c1c56683ecdba0fe614e4f5a5e80ac27f84a268829b","extension/NTPure-3.3.3-source.zip":"67a6d4808985e285b94622d359b1e652976392b4ff5dfd0fce8d88f6edbf7517","extension/NTPure-3.3.3.crx":"765ea036b3eb1b214232775a015745489edbf024e270a59a9b3b33dcfa437bf1"}
+
+          def verify_build():
+              wrong = []
+              for name, expected in HASHES.items():
+                  path = ROOT / name
+                  if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+                      wrong.append(name)
+              if wrong:
+                  raise AssertionError("These repository files differ from 3.3.3 recovery; copy them from the 3.3.3 recovery package first: " + ", ".join(wrong))
+              print("Exact 3.3.3 recovery runtime files verified", flush=True)
+
+          def serve_checked_out_copy(route):
+              url = urlsplit(route.request.url)
+              if url.scheme not in ("https", "http"):
+                  route.continue_()
+                  return
+              if url.hostname == "slim5hady68.github.io" and url.path.startswith("/NTPure/"):
+                  name = unquote(url.path[len("/NTPure/"):]) or "index.html"
+                  path = (ROOT / name).resolve()
+                  if path.is_relative_to(ROOT) and path.is_file():
+                      route.fulfill(path=str(path), content_type=mimetypes.guess_type(path)[0] or "application/octet-stream")
+                  else:
+                      route.fulfill(status=404, body="Fixture file not found")
+              else:
+                  # Never visit real external websites, accounts, or favicon services.
+                  route.abort()
+
+          def layout_ok(locator):
+              assert locator.evaluate("""e => {
+                const d=e.ownerDocument.documentElement, r=e.getBoundingClientRect();
+                return r.left>=-1 && r.right<=d.clientWidth+1 &&
+                  d.scrollWidth<=d.clientWidth+1;
+              }"""), "Content overflows the viewport horizontally"
+
+          def open_settings(page):
+              t = time.monotonic()
+              page.locator("#open-settings").tap()
+              expect(page.locator("#settings-sheet")).to_have_attribute("aria-hidden", "false")
+              frame = page.frame_locator("#settings-frame")
+              expect(frame.locator("#tab-general")).to_be_visible()
+              print(f"Settings opened in {(time.monotonic()-t)*1000:.0f} ms (CI only)", flush=True)
+              layout_ok(page.locator("#settings-sheet"))
+              return frame
+
+          def close_settings(page):
+              page.locator("#close-settings").tap()
+              expect(page.locator("#settings-sheet")).to_have_attribute("aria-hidden", "true")
+              expect(page.locator("main")).not_to_have_attribute("inert", "")
+
+          def export_backup(page, frame, destination):
+              with page.expect_download() as download:
+                  frame.locator("#export-backup").tap()
+              download.value.save_as(destination)
+              return json.loads(destination.read_text())
+
+          def settings_tests(page, tmp):
+              frame = open_settings(page)
+              page.screenshot(path=str(RESULTS / "phone-settings.png"))
+              frame.locator("#tab-shortcuts").tap()
+              data = export_backup(page, frame, tmp / "backup.json")
+              assert data["app"] == "NTPure"
+              data["shortcuts"][0] = {"name": "CI test shortcut", "url": "https://example.org/test"}
+              path = tmp / "restore.json"
+              path.write_text(json.dumps(data))
+              frame.locator("#backup-file").set_input_files(path)
+              expect(frame.locator("#status")).to_contain_text("Backup restored successfully.")
+              restored = export_backup(page, frame, tmp / "reexport.json")
+              assert restored["shortcuts"][0]["name"] == "CI test shortcut"
+              close_settings(page)
+              print("PASS Settings backup export/restore", flush=True)
+
+          def recovery_tests(page, context):
+              import statistics
+              cdp = context.new_cdp_session(page)
+              def heap():
+                  cdp.send("HeapProfiler.collectGarbage")
+                  return cdp.send("Runtime.getHeapUsage")["usedSize"]
+              def cycle():
+                  t = time.monotonic()
+                  open_settings(page)
+                  elapsed = (time.monotonic() - t)*1000
+                  close_settings(page)
+                  return elapsed
+              cycle()
+              baseline = heap()
+              times = [cycle() for _ in range(30)]
+              final = heap()
+              print(f"Settings cycles: 30, median {statistics.median(times):.0f}ms, max {max(times):.0f}ms; JS heap after GC {baseline} -> {final} bytes (not total browser RSS)", flush=True)
+              page.evaluate("document.querySelector('#settings-frame').src='about:blank'")
+              page.wait_for_function("document.querySelector('#settings-frame').contentWindow.location.href === 'about:blank'")
+              cycle()
+              print("PASS lost iframe recovery", flush=True)
+              for width,height in [(800,1280),(1280,800),(852,393),(360,640)]:
+                  page.set_viewport_size({"width":width,"height":height})
+                  frame = open_settings(page)
+                  layout_ok(frame.locator("html"))
+                  page.screenshot(path=str(RESULTS / f"settings-{width}x{height}.png"))
+                  close_settings(page)
+              page.set_viewport_size({"width":393,"height":852})
+              cdp.detach()
+
+          def fault_tests(context):
+              # Only intercept the local fixture settings document; never contact live sites.
+              page = context.new_page()
+              requested = 0
+              mode = "retry"
+              def intercept(route):
+                  nonlocal requested
+                  requested += 1
+                  if mode == "fail" or (mode == "retry" and requested == 1):
+                      route.fulfill(status=503, content_type="text/html", body="<html><body>Unavailable</body></html>")
+                  else:
+                      serve_checked_out_copy(route)
+              page.route("**/settings.html?*", intercept)
+              try:
+                  page.goto(HOME, wait_until="domcontentloaded")
+                  page.locator("#open-settings").tap()
+                  expect(page.locator("#settings-sheet")).to_have_attribute("aria-hidden","false",timeout=10000)
+                  assert requested >= 2
+                  close_settings(page)
+                  print("PASS automatic retry after failed first request", flush=True)
+                  mode = "fail"
+                  page.evaluate("document.querySelector('#settings-frame').src='about:blank'")
+                  page.wait_for_function("document.querySelector('#settings-frame').contentWindow.location.href === 'about:blank'")
+                  page.locator("#open-settings").tap()
+                  expect(page.locator("#open-settings")).to_have_attribute("aria-busy","true")
+                  expect(page.locator("#open-settings")).not_to_have_attribute("aria-busy","true",timeout=10000)
+                  expect(page.locator("#settings-sheet")).to_have_attribute("aria-hidden","true")
+                  mode = "ok"
+                  open_settings(page)
+                  close_settings(page)
+                  print("PASS exhausted retry followed by manual recovery", flush=True)
+              finally:
+                  page.close()
+
+          def seed_recall(worker):
+              now = int(time.time()*1000)
+              pages = {}
+              for i, (url, title) in enumerate([
+                  ("https://github.com/example/project/issues/17", "Issue 17 · GitHub"),
+                  ("https://github.com/example/project/issues/18", "Issue 18 · GitHub"),
+                  ("https://www.bbc.co.uk/news/story-one", "Story One - BBC"),
+                  ("https://www.bbc.co.uk/news/story-two", "Story Two - BBC"),
+                  ("https://example.org/old-pinned", "Old pinned fixture"),
+              ]):
+                  pages[url] = {"url": url, "title": title, "at": now-i*1000}
+              old = pages["https://example.org/old-pinned"]
+              old.update({"pinned": True, "at": now-60*86400000})
+              worker.evaluate("""pages => chrome.storage.local.set({
+                  resumeEnabled: true, resumeScroll: false,
+                  quickAccessMode: "recall", resumePages: pages
+              })""", pages)
+
+          def settle_recall(page):
+              # Cross-origin iframe coordinates move with the outer sheet animation
+              # and automatic height adjustment. Wait for actual stable geometry,
+              # not merely visibility, before injecting a touch gesture.
+              page.wait_for_function("""() => {
+                const sheet = document.querySelector('.ntpure-recall-sheet');
+                return sheet && sheet.getAnimations().every(a=>a.playState!=='running');
+              }""", timeout=5000)
+              page.evaluate("""() => new Promise((resolve,reject) => {
+                let previous='', stable=0, started=performance.now();
+                function sample(){
+                  const sheet=document.querySelector('.ntpure-recall-sheet');
+                  const frame=sheet?.querySelector('iframe');
+                  if(!frame)return reject(Error('Recall iframe disappeared'));
+                  const r=frame.getBoundingClientRect();
+                  const key=[r.x,r.y,r.width,r.height].map(n=>Math.round(n*10)).join(',');
+                  stable=key===previous?stable+1:0;
+                  previous=key;
+                  if(stable>=6)return resolve();
+                  if(performance.now()-started>3000)return reject(Error('Recall geometry remained unstable'));
+                  requestAnimationFrame(sample);
+                }
+                requestAnimationFrame(sample);
+              })""")
+
+          def trace_recall(frame):
+              frame.locator("html").evaluate("""e=>{
+                const d=e.ownerDocument;
+                d.__ciTouchTrace=[];
+                for(const type of ['pointerdown','pointerup','pointercancel','touchstart','touchend','touchcancel','click']){
+                  d.addEventListener(type,ev=>{
+                    const t=ev.target.closest?.('button');
+                    const record={type, trusted:ev.isTrusted, button:t?.getAttribute('aria-label')||t?.textContent?.trim().slice(0,80)||'', target:ev.target.tagName, prevented:ev.defaultPrevented};
+                  d.__ciTouchTrace.push(record);
+                  setTimeout(()=>{record.prevented=ev.defaultPrevented;},0);
+                  },true);
+                }
+              }""")
+
+          def recall_tests(page, worker, width, height, theme, reduced):
+              page.set_viewport_size({"width": width, "height": height})
+              page.evaluate("""([theme, reduced]) => {
+                localStorage.setItem("ntpure-menu-theme",theme);
+                localStorage.setItem("ntpure-reduce-effects",String(reduced));
+                window.dispatchEvent(new Event("ntpure-menu-theme-restored"));
+              }""", [theme, reduced])
+              seed_recall(worker)
+              trigger = page.locator("#open-settings")
+              expect(trigger).to_have_attribute("aria-label", "Open Recall")
+              trigger.tap()
+              sheet = page.locator(".ntpure-recall-sheet")
+              expect(sheet).to_be_visible()
+              frame = page.frame_locator(".ntpure-recall-sheet iframe")
+              expect(frame.locator("html")).to_have_attribute("data-ntpure-menu-theme", theme)
+              expect(frame.locator("html")).to_have_attribute("data-ntpure-reduce-effects", str(reduced).lower())
+              github = frame.get_by_role("button", name="GitHub, 2 pages", exact=True)
+              bbc = frame.get_by_role("button", name="BBC, 2 pages", exact=True)
+              expect(github).to_be_visible()
+              expect(frame.locator(".recall-pinned")).to_have_count(1)
+              expect(bbc).to_have_attribute("aria-expanded", "false")
+              settle_recall(page)
+              trace_recall(frame)
+              scenario = f"{width}x{height}, {theme}, reduced={reduced}"
+              print(f"Tap GitHub group in {scenario}", flush=True)
+              # A real app failure must remain a failure. Only use a trusted mouse
+              # click when Chromium delivered a complete, uncanceled touch sequence
+              # to the intended button but failed to synthesize the native click.
+              use_mouse = False
+              def event_trace():
+                  return frame.locator("html").evaluate("e=>e.ownerDocument.__ciTouchTrace")
+              def missing_native_click(trace):
+                  events = [e for e in trace if e["trusted"] and e["button"] == "GitHub, 2 pages"]
+                  types = {e["type"] for e in events}
+                  return (
+                      {"pointerdown", "pointerup", "touchstart", "touchend"} <= types
+                      and not any(e["type"] == "click" for e in trace)
+                      and not any(e.get("prevented") for e in events)
+                      and not ({"pointercancel", "touchcancel"} & types)
+                  )
+              github.tap()
+              try:
+                  expect(github).to_have_attribute("aria-expanded", "true", timeout=2000)
+                  print(f"PASS trusted touch group expansion: {scenario}", flush=True)
+              except AssertionError:
+                  trace = event_trace()
+                  print("Recall touch event trace:", trace, flush=True)
+                  if not missing_native_click(trace):
+                      raise
+                  message = f"Touch emulation did not synthesize a click in Recall ({scenario}); trusted mouse used for remaining functional checks. Real touch not validated."
+                  TOUCH_WARNINGS.append(message)
+                  print(f"::warning::{message}", flush=True)
+                  github.click()
+                  expect(github).to_have_attribute("aria-expanded", "true")
+                  use_mouse = True
+              def activate(locator):
+                  if use_mouse:
+                      locator.click()
+                  else:
+                      locator.tap()
+              expect(bbc).to_have_attribute("aria-expanded", "false")
+              expanded = frame.locator(".recall-group-open")
+              expect(expanded.locator(".recall-child")).to_have_count(2)
+              settle_recall(page)
+              layout_ok(sheet)
+              layout_ok(expanded)
+              group_border = expanded.evaluate("e=>getComputedStyle(e).borderTopColor")
+              more = expanded.locator(".recall-more").first
+              # The selected card must remain visible and the floating menu must not alter grid size.
+              activate(more)
+              menu = frame.locator(".recall-action-menu")
+              expect(menu).to_be_visible()
+              expect(frame.locator(".recall-page-card.recall-action-active")).to_have_count(1)
+              assert menu.evaluate("e=>getComputedStyle(e).borderTopColor") == group_border
+              layout_ok(menu)
+              assert menu.evaluate("""e=> {
+                  const r=e.getBoundingClientRect();
+                  return r.top>=-1 && r.bottom<=e.ownerDocument.documentElement.clientHeight+1;
+              }"""), "Recall actions menu off-screen"
+              page.screenshot(path=str(RESULTS / f"recall-{width}x{height}-{theme}.png"))
+              activate(menu.get_by_role("button", name="Pin", exact=True))
+              expect(frame.locator(".recall-pinned")).to_have_count(2)
+              settle_recall(page)
+              assert worker.evaluate("""async()=>Object.values(
+                  (await chrome.storage.local.get("resumePages")).resumePages
+              ).filter(p=>p.pinned===true).length""") == 2
+              activate(frame.locator("#close-dashboard"))
+              expect(sheet).to_have_count(0)
+              print(f"PASS Recall {scenario}; input={'mouse fallback' if use_mouse else 'touch'}", flush=True)
+
+          def main():
+              verify_build()
+              with tempfile.TemporaryDirectory() as directory:
+                  tmp = Path(directory)
+                  ext = tmp / "extension"
+                  with zipfile.ZipFile(EXT_ZIP) as z:
+                      z.extractall(ext)
+                  with sync_playwright() as p:
+                      context = p.chromium.launch_persistent_context(
+                          str(tmp / "profile"), channel="chromium", headless=True,
+                          args=["--disable-extensions-except="+str(ext), "--load-extension="+str(ext)],
+                          viewport={"width":393,"height":852}, device_scale_factor=2,
+                          is_mobile=True, has_touch=True, accept_downloads=True,
+                      )
+                      try:
+                          context.route("**/*", serve_checked_out_copy)
+                          worker = context.service_workers[0] if context.service_workers else context.wait_for_event("serviceworker", timeout=15000)
+                          assert worker.url.startswith(f"chrome-extension://{EXT_ID}/"), worker.url
+                          assert worker.evaluate("chrome.runtime.getManifest().version") == "3.3.3"
+                          print("PASS Chromium launched and exact NTPure extension active", flush=True)
+                          print(f"Extension worker: {worker.url}", flush=True)
+                          worker.evaluate("()=>chrome.storage.local.clear()")
+                          page = context.new_page()
+                          page.on("dialog", lambda dialog: dialog.accept())
+                          page.goto(HOME, wait_until="domcontentloaded")
+                          expect(page.locator("#shortcuts")).to_be_visible()
+                          settings_tests(page, tmp)
+                          recovery_tests(page, context)
+                          fault_tests(context)
+                          for width, height in [(393,852),(800,1280),(1280,800)]:
+                              for theme, reduced in [("dark", False),("light",True)]:
+                                  recall_tests(page,worker,width,height,theme,reduced)
+                          print("PASS All scheduled real Chromium functional checks", flush=True)
+                          if TOUCH_WARNINGS:
+                              print("PARTIAL TOUCH COVERAGE: " + str(len(TOUCH_WARNINGS)) + " scenario(s) required trusted mouse input.", flush=True)
+                          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+                          if summary:
+                              with open(summary,"a") as out:
+                                  out.write("## NTPure 3.3.3 recovery browser test results\n\n")
+                                  out.write("Functional checks passed in Chromium.\n\n")
+                                  if TOUCH_WARNINGS:
+                                      out.write("**Touch coverage incomplete:** browser touch emulation did not activate some buttons. Physical Android touch testing is still required.\n\n")
+                                      for warning in TOUCH_WARNINGS:
+                                          out.write("- " + warning + "\n")
+                                  else:
+                                      out.write("All tested group touch activations passed. Physical device testing remains separate.\n")
+                      except Exception:
+                          for i, page in enumerate(context.pages):
+                              try:
+                                  page.screenshot(path=str(RESULTS / f"failure-{i}.png"),timeout=5000)
+                              except Exception:
+                                  pass
+                          raise
+                      finally:
+                          context.close()
+
+          if __name__ == "__main__":
+              main()
+          PYTHON
+          /tmp/ntpure-venv/bin/python /tmp/ntpure_browser_tests.py
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ntpure-333-recovery-browser-results
+          path: ntpure-browser-results/
+          if-no-files-found: ignore
+          retention-days: 7
