@@ -1,0 +1,94 @@
+name: NTPure Test 5 close buttons
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Test exact extension
+        run: |
+          python - <<'PY'
+          import hashlib, zipfile, tempfile, json
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright, expect
+          crx=Path('tests/NTPure-3.4-Test5.crx')
+          assert hashlib.sha256(crx.read_bytes()).hexdigest()=='364c07afd8f77e3cf6eefccfa3ac36c4a44cd2976d0f9783e5f3ece02f3a187d', 'Wrong test build'
+          out=Path('close-button-results');out.mkdir(exist_ok=True)
+          home='https://slim5hady68.github.io/NTPure/'
+          results=[]
+          with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
+              ext=Path(tmp)/'extension'
+              with zipfile.ZipFile(crx) as z:z.extractall(ext)
+              ctx=p.chromium.launch_persistent_context(str(Path(tmp)/'profile'),channel='chromium',headless=True,args=[f'--disable-extensions-except={ext}',f'--load-extension={ext}'],viewport={'width':393,'height':852},has_touch=True,is_mobile=True)
+              try:
+                  worker=ctx.service_workers[0] if ctx.service_workers else ctx.wait_for_event('serviceworker',timeout=20000)
+                  assert worker.evaluate('chrome.runtime.getManifest().version')=='3.3.99.5'
+                  eid=worker.url.split('/')[2]
+                  worker.evaluate('()=>chrome.storage.local.set({resumeEnabled:true})')
+                  for theme in ['dark','light']:
+                      for mode in ['mouse','touch']:
+                          for view in ['general','shortcuts','recall']:
+                              tag=f'{theme}-{mode}-{view}'
+                              page=None; action=None
+                              try:
+                                  action=ctx.new_page();action.goto(f'chrome-extension://{eid}/action.html')
+                                  with ctx.expect_page() as new:
+                                      action.locator('#'+view).click()
+                                  page=new.value
+                                  page.wait_for_url(home+'**')
+                                  page.wait_for_function("document.querySelector('#settings-sheet') !== null")
+                                  # Apply the hosted menu theme to the actual open page; Recall receives it via bridge observer.
+                                  page.evaluate('(theme)=>document.documentElement.dataset.ntpureMenuTheme=theme',theme)
+                                  if view=='recall':
+                                      button=page.frame_locator('iframe[title="NTPure dashboard"]').locator('#close-dashboard')
+                                  else:
+                                      expect(page.locator('#settings-sheet')).to_have_attribute('aria-hidden','false',timeout=30000)
+                                      if view=='shortcuts':expect(page.frame_locator('#settings-frame').locator('#tab-shortcuts')).to_have_attribute('aria-selected','true',timeout=30000)
+                                      button=page.locator('#close-settings')
+                                  expect(button).to_be_visible(timeout=30000)
+                                  page.wait_for_timeout(600)
+                                  sample='''e=>{const s=getComputedStyle(e);return {color:s.color,background:s.backgroundColor,outline:s.outlineStyle,outlineWidth:s.outlineWidth,outlineColor:s.outlineColor,shadow:s.boxShadow,tapHighlight:s.webkitTapHighlightColor,active:e.matches(':active'),focus:e.matches(':focus'),focusVisible:e.matches(':focus-visible'),theme:e.ownerDocument.documentElement.dataset.ntpureMenuTheme}}'''
+                                  before=button.evaluate(sample)
+                                  page.screenshot(path=str(out/(tag+'-before.png')))
+                                  b=button.bounding_box();x=b['x']+b['width']/2;y=b['y']+b['height']/2
+                                  if mode=='mouse':page.mouse.move(x,y);page.mouse.down()
+                                  else:
+                                      cdp=ctx.new_cdp_session(page)
+                                      cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
+                                  page.wait_for_timeout(100)
+                                  pressed=button.evaluate(sample)
+                                  page.screenshot(path=str(out/(tag+'-pressed.png')))
+                                  if mode=='mouse':page.mouse.up()
+                                  else:cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+                                  if view=='recall':expect(page.locator('iframe[title="NTPure dashboard"]')).to_have_count(0,timeout=5000)
+                                  else:expect(page.locator('#settings-sheet')).to_have_attribute('aria-hidden','true',timeout=5000)
+                                  page.wait_for_timeout(400)
+                                  page.screenshot(path=str(out/(tag+'-after.png')))
+                                  results.append({'case':tag,'before':before,'pressed':pressed,'closed':True,'colorChanged':before['color']!=pressed['color']})
+                              except Exception as e:
+                                  results.append({'case':tag,'error':str(e)})
+                                  if page and not page.is_closed():page.screenshot(path=str(out/(tag+'-error.png')))
+                              finally:
+                                  if page and not page.is_closed():page.close()
+                                  if action and not action.is_closed():action.close()
+              finally:
+                  ctx.close()
+                  (out/'results.json').write_text(json.dumps(results,indent=2))
+                  print(json.dumps(results,indent=2))
+          assert len(results)==12 and all(r.get('closed') for r in results), 'One or more interaction checks failed'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ntpure-close-button-results
+          path: close-button-results/
