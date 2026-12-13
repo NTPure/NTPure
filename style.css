@@ -544,7 +544,7 @@ main{touch-action:pan-y}
  background:radial-gradient(ellipse at 40% 38%,var(--glass-bg,#333943),#101318 90%);box-shadow:none;
 }
 .shortcuts[data-icon-style="glass"] .slot:not(.empty) > .icon:not(.folder-icon) > img{
- width:94%;height:94%;max-width:none;max-height:none;object-fit:contain;
+ width:88%;height:88%;max-width:none;max-height:none;object-fit:contain;
  position:relative;z-index:1;
 }
 /* Smoke is independently adjustable and concentrated toward the perimeter. */
