@@ -8,7 +8,7 @@ NTPure is a customisable new tab page for people who prefer a clean, uncomplicat
 
 No extra search bar or unnecessary widgets. Just your shortcuts and the features you choose.
 
-**[Open NTPure](https://slim5hady68.github.io/NTPure/)** · **[Download NTPure 3.3.1 (CRX)](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.3.1.crx)**
+**[Open NTPure](https://slim5hady68.github.io/NTPure/)**
 
 ## Make it yours
 
@@ -97,17 +97,22 @@ Favicons may be requested from Kiwi, Google or the shortcut website. See the [pr
 
 NTPure is event-driven, with no continuous background polling. Earlier testing on a Pixel 7 Pro in BareBrowser observed approximately 45 MB of memory use when the extension's service worker was active; actual usage varies.
 
-Version 3.3 underwent a code audit and [automated Chromium checks](https://github.com/Slim5hady68/NTPure/actions/runs/49031694422) across phone and tablet-sized layouts (simulated Recall touch required a mouse-click fallback). Version 3.3.1 adds focused interface fixes, checked with code-level regression tests and phone testing. A full new browser test run, physical tablet touch testing and current-release memory profiling remain outstanding.
-
 ## Looking ahead
 
 NTPure has secured **NTPure.app** as its future home. A Chrome Web Store release is also planned. For now, GitHub remains the home of the project.
 
-## Licence and credits
+## Licence
 
-[GPL-3.0](LICENSE) · [Branding guidelines](BRANDING.md)
+NTPure and NTPure-Recall source code are licensed under the [GNU General Public License v3.0](LICENSE).
 
-Thanks to **d3ward** for the Kiwi icon retrieval inspiration and **DrumDestroyer** for the icon concept inspiration. Third-party website logos belong to their respective owners.
+See [Branding Guidelines](BRANDING.md) for use of the NTPure name, logos and visual identity. Third-party website logos and favicons remain subject to their respective owners' rights.
+
+## Credits
+
+- **d3ward** – Kiwi icon retrieval inspiration.
+- **DrumDestroyer** – Icon concept inspiration.
+
+*Minimalist by design. Personalised by you.*
 
 <p align="center">
   <img src="images/jt26ai-logo.png" alt="JT26~ai" width="80">
