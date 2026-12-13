@@ -112,7 +112,7 @@ See [Branding Guidelines](BRANDING.md) for use of the NTPure name, logos and vis
 ## Credits
 
 - **d3ward** – Kiwi icon retrieval inspiration.
-- **Hooolm & DrumDestroyer** – Inspiration for the Smoked Crystal icon concept. NTPure uses its own independently developed glass effect and does not include artwork from their icon pack.
+- **Hooolm & DrumDestroyer** – Smoked Crystal icon concept inspiration.
 
 *Minimalist by design. Personalised by you.*
 
