@@ -7,15 +7,17 @@
   const frame = document.getElementById('settings-frame');
   const source = frame.dataset.src;
   const target = new URL(source, location.href);
-  let open = false, pending = false, started = false, ready = false, frameReported = false;
+  let open = false, pending = false, started = false, ready = null, frameReported = null;
   let settleTask = 0, openTimer = 0;
   const visible = () => document.visibilityState !== 'hidden';
 
   // Settings are loaded on demand, then retained for fast repeat openings.
-  function startFrame() {
-    if (started || ready) return;
+  function startFrame(retry = false) {
+    if (!retry && started) return;
+    if (settleTask) cancelAnimationFrame(settleTask);
+    settleTask = 0;
     started = true;
-    frameReported = false;
+    ready = frameReported = null;
     frame.src = source;
     delete frame.dataset.src;
   }
@@ -33,7 +35,7 @@
   }
   function initialised() {
     const doc = settingsDocument();
-    return doc && (frameReported || doc.readyState === 'complete') ? doc : null;
+    return doc && (frameReported === doc || doc.readyState === 'complete') ? doc : null;
   }
   function setHeight(height) {
     if (!Number.isFinite(height) || height <= 0) return;
@@ -74,40 +76,63 @@
     window.NTPureLayers?.leave(panel);
   }
   function markReady() {
-    if (ready || settleTask || !initialised()) return;
+    if ((ready && ready === settingsDocument()) || settleTask || !initialised()) return;
     // The height message/load means controls are bound. Give initial layout
     // and extension integration a paint before showing the panel.
     settleTask = requestAnimationFrame(() => {
       settleTask = requestAnimationFrame(() => {
         settleTask = 0;
-        if (!initialised()) return;
-        ready = true;
+        const doc = initialised();
+        if (!doc) return;
+        ready = doc;
         measure();
         if (pending) reveal();
       });
     });
   }
-  function requestOpen() {
-    if (open) return;
-    if (pending) { cancelPending(); return; }
-    if (ready && settingsDocument()) { reveal(); return; }
-    ready = false;
-    pending = true;
-    trigger.setAttribute('aria-busy','true');
-    startFrame();
-    markReady();
-    // If resources are slow, allow a ready same-origin document to open even
-    // without a height message. A real load failure never reveals a blank card.
+  function waitForFrame(retried = false) {
     openTimer = setTimeout(() => {
       openTimer = 0;
       if (!pending) return;
-      if (initialised()) { ready = true; reveal(); return; }
+      const doc = initialised();
+      if (doc) { ready = doc; reveal(); return; }
+      if (!retried) {
+        // Retry once only while this opening is still requested.
+        startFrame(true);
+        markReady();
+        waitForFrame(true);
+        return;
+      }
       cancelPending();
-      started = false; // explicit next tap may retry a failed navigation
-      window.ntpNotice?.('Settings is taking longer than expected. Tap Settings to retry.');
+      started = false;
+      ready = frameReported = null;
+      window.ntpNotice?.('Settings could not load. Tap Settings to retry.');
     }, 3000);
   }
-  frame.addEventListener('load', markReady);
+  function requestOpen() {
+    if (open) return;
+    if (pending) { cancelPending(); return; }
+    const doc = settingsDocument();
+    if (ready && doc === ready) { reveal(); return; }
+    // A previously ready frame has disappeared or navigated away. Do not
+    // wait for a timeout before recovering it.
+    const lost = !!ready && !doc;
+    ready = null;
+    pending = true;
+    trigger.setAttribute('aria-busy','true');
+    startFrame(lost);
+    markReady();
+    waitForFrame();
+  }
+  frame.addEventListener('load', () => {
+    const doc = settingsDocument();
+    if (ready && ready !== doc) {
+      ready = null;
+      if (!doc && !pending) started = false;
+    }
+    if (frameReported !== doc) frameReported = null;
+    markReady();
+  });
   window.addEventListener('message', event => {
     if (event.origin !== location.origin || event.source !== document.getElementById('settings-frame').contentWindow) return;
     if (event.data?.type === 'ntpure-adjust-wallpaper') {window.startWallpaperAdjust?.().then(ok=>{if(ok)closeSettings();});}
@@ -124,7 +149,8 @@
     if (event.data?.type === 'ntpam-settings-height' && Number.isFinite(event.data.height)) {
       // CSS caps against the live viewport, including mobile browser toolbars.
       setHeight(event.data.height);
-      if (settingsDocument()) frameReported = true;
+      const doc = settingsDocument();
+      if (doc) frameReported = doc;
       markReady();
     }
   });
