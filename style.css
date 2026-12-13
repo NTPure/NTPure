@@ -554,17 +554,15 @@ main{touch-action:pan-y}
   radial-gradient(ellipse at 78% 25%,rgba(11,15,20,calc(var(--glass-smoke,.25)*.46)),transparent 52%),
   radial-gradient(circle,transparent 42%,rgba(4,7,11,calc(var(--glass-smoke,.25)*.75)) 100%);
 }
-/* Two restrained arcs, with a thin user-tinted rim and an unobscured centre. */
+/* Shared optical lens: deeper bevel, asymmetric reflections and a custom rim. */
 .shortcuts[data-icon-style="glass"] .slot:not(.empty) > .icon:not(.folder-icon)::after{
  content:"";position:absolute;inset:0;border-radius:inherit;z-index:3;pointer-events:none;
+ background:url('images/glass-lens.svg?v=crystal2') center/100% 100% no-repeat;
+ box-shadow:inset 0 0 0 1px var(--glass-shine,#dce3eb);
  background:
-  radial-gradient(ellipse at 23% 13%,rgba(255,255,255,.60),transparent 39%),
-  radial-gradient(ellipse at 83% 87%,color-mix(in srgb,var(--glass-shine,#dce3eb) 60%,transparent),transparent 35%),
-  radial-gradient(circle,transparent 73%,rgba(7,10,16,.44) 92%,transparent 100%);
- box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--glass-shine,#dce3eb) 68%,transparent),
-  inset 0 0 0 2px rgba(12,16,22,.45),
-  inset 1px 1px 3px rgba(255,255,255,.3),
-  inset -1px -1px 3px color-mix(in srgb,var(--glass-shine,#dce3eb) 45%,transparent);
+  radial-gradient(ellipse 28% 24% at 83% 85%,color-mix(in srgb,var(--glass-shine,#dce3eb) 38%,transparent),transparent),
+  url('images/glass-lens.svg?v=crystal2') center/100% 100% no-repeat;
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--glass-shine,#dce3eb) 75%,transparent);
 }
 
 /* Style-aware folder previews, without changing individual shortcut styling. */
