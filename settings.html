@@ -145,6 +145,11 @@ body.panel-mode .backup>p:not(#status){display:block;margin:0 0 8px}
 .group-add-row button{flex:0 0 auto;width:auto;min-height:36px;padding:6px 9px;margin:0}
 .group-setting-row button{display:grid;place-items:center;flex:0 0 36px;width:36px;min-height:36px;margin:0;padding:0;font-size:23px;font-weight:600;line-height:1;color:#f2f2f2}
 #group-options .grid-layout-hint{line-height:1.4}
+/* The extension's expanded Smoked Glass card must follow the light menu palette. */
+html[data-ntpure-menu-theme=light] #page-shortcuts .ntpure-glass-choice:has(#glass-controls:not([hidden])){
+ background:var(--menu-selected);
+ border-color:var(--menu-accent);
+}
 </style><link rel="stylesheet" href="menu-appearance.css?v=330rc22"><script src="menu-appearance.js?v=330rc22" defer></script><script>if(new URLSearchParams(location.search).has("panel"))document.addEventListener("DOMContentLoaded",()=>document.body.classList.add("panel-mode"));</script><script src="groups.js?v=330rc22" defer></script><script src="preferences.js?v=330rc22" defer></script><script src="storage-commit.js?v=330rc22" defer></script><script src="popup.js?v=330rc22" defer></script><script src="settings-ui.js?v=330rc22" defer></script><script src="wallpaper.js?v=330rc22" defer></script><script src="themes.js?v=330rc22" defer></script></head><body>
   
   <header>
