@@ -19,8 +19,6 @@ No extra search bar or unnecessary widgets. Just your shortcuts and the features
 
 ## Screenshots
 
-*Icon-style screenshot shows the previous glass treatment; the Smoked Crystal RC uses the updated finish.*
-
 <p align="center">
   <a href="images/readme-331-recall.webp"><img src="images/readme-331-recall.webp" alt="Recall with the page actions menu open" width="48%"></a>
   <a href="images/readme-331-general.webp"><img src="images/readme-331-general.webp" alt="General settings in light mode" width="48%"></a>
@@ -69,7 +67,7 @@ Save and open a new tab. A homepage setting alone will not replace your new tab 
 
 For browsers without a suitable new tab URL setting, or to use Recall:
 
-1. [Download the extension (CRX)](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.3.3-RC1.crx).
+1. [Download the extension (CRX)](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.3.3.crx).
 2. Install it through a browser that supports direct CRX installation, such as BareBrowser on Android.
 3. Disable any other new tab override and open a new tab.
 
@@ -77,7 +75,7 @@ Standard Chrome may restrict direct CRX installation. Most website updates do no
 
 **Updating:** Install new extension versions over your existing installation. Uninstalling or downgrading may erase Recall data.
 
-[Extension source ZIP](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.3.3-RC1-source.zip)
+[Extension source ZIP](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.3.3-source.zip)
 
 ## A few useful tips
 
