@@ -32,12 +32,10 @@ No extra search bar or unnecessary widgets. Just your shortcuts and the features
 <p align="center"><sub>Standard grid (dark) · Grouped shortcuts (light)</sub></p>
 
 <p align="center">
-  <a href="images/readme-shortcut-editor.webp"><img src="images/readme-shortcut-editor.webp" alt="Shortcut editor" width="48%"></a>
+  <a href="images/readme-331-editor.webp"><img src="images/readme-331-editor.webp" alt="Shortcut editor" width="48%"></a>
   <a href="images/readme-icon-styles.webp"><img src="images/readme-icon-styles.webp" alt="NTPure's three icon styles" width="48%"></a>
 </p>
 <p align="center"><sub>Shortcut editor · Three icon styles</sub></p>
-
-<sub>Phone screenshots; the editor and icon comparisons may show earlier styling.</sub>
 
 ## <img src="images/ntpure-recall-logo.png" alt="" width="28" height="28"> NTPure-Recall
 
