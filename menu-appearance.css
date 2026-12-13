@@ -139,3 +139,5 @@ html[data-ntpure-settings] input[type=range]{accent-color:var(--control-accent)}
 html[data-ntpure-settings] .switch input:checked+span{background:var(--control-switch)}
 
 #modal #tile-auto{accent-color:var(--aux-accent)}
+
+#close-settings { -webkit-tap-highlight-color: transparent; }

@@ -67,7 +67,7 @@ Save and open a new tab. A homepage setting alone will not replace your new tab 
 
 For browsers without a suitable new tab URL setting, or to use Recall:
 
-1. [Download the extension (CRX)](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.3.4.crx).
+1. [Download the extension (CRX)](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.4.crx).
 2. Install it through a browser that supports direct CRX installation, such as BareBrowser on Android.
 3. Disable any other new tab override and open a new tab.
 
@@ -75,7 +75,7 @@ Standard Chrome may restrict direct CRX installation. Most website updates do no
 
 **Updating:** Install new extension versions over your existing installation. Uninstalling or downgrading may erase Recall data.
 
-[Extension source ZIP](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.3.4-source.zip)
+[Extension source ZIP](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.4-source.zip)
 
 ## A few useful tips
 
