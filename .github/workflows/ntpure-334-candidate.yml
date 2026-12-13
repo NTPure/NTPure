@@ -1,0 +1,433 @@
+# Save as .github/workflows/ntpure-browser-tests.yml
+# Test-only workflow; no deployments, secrets, or user data.
+name: NTPure 3.3.4 candidate browser tests
+
+on:
+  push:
+    branches: ['audit/334-candidate']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Unit tests and syntax checks
+        run: |
+          for f in *.js; do node --check "$f"; done
+          mkdir -p /tmp/ntpure-extension
+          unzip -q extension/NTPure-3.3.4-source.zip -d /tmp/ntpure-extension
+          for f in /tmp/ntpure-extension/*.js; do node --check "$f"; done
+          NTPURE_EXT_DIR=/tmp/ntpure-extension node --test tests/*.test.cjs
+      - name: Install Playwright and Chromium
+        run: |
+          python3 -m venv /tmp/ntpure-venv
+          /tmp/ntpure-venv/bin/pip install playwright==1.62.0
+          /tmp/ntpure-venv/bin/python -m playwright install --with-deps chromium
+          /tmp/ntpure-venv/bin/python -m playwright --version
+      - name: Test exact 3.3.4 candidate in Chromium
+        run: |
+          cat > /tmp/ntpure_browser_tests.py <<'PYTHON'
+          """Real browser tests for NTPure 3.3.4 candidate using only synthetic data."""
+          import hashlib
+          import json
+          import mimetypes
+          import os
+          import tempfile
+          import time
+          import zipfile
+          from pathlib import Path
+          from urllib.parse import unquote, urlsplit
+          from playwright.sync_api import sync_playwright, expect
+
+          ROOT = Path.cwd()
+          RESULTS = ROOT / "ntpure-browser-results"
+          RESULTS.mkdir(exist_ok=True)
+          TOUCH_WARNINGS = []
+          HOME = "https://slim5hady68.github.io/NTPure/"
+          EXT_ID = "alneclhfofpbbhjjkahmemkojoichibj"
+          EXT_ZIP = ROOT / "extension/NTPure-3.3.4-source.zip"
+          HASHES = {'sheet.js': '422151b20a4952300aa6a278553ff9eb433d3f7459d6ad2d27e76fde3312adfd', 'index.html': '99a3c4d84eed0a35a7ebb8fa49039271e7833f54680f3466d190bfccbc27052d', 'menu-appearance.js': '32bdaa1d69404d3c2495735ea7ba20d1e953a59735c897d61bda545e0bb02b55', 'popup.js': '26aa59bdb49a77a876dd74dddd4c1d14acdd041d7875f0be8e524d8b95e5723e', 'script.js': 'c84af762ac83636b28dee9a68c561d42f7107a7edcebdaf777f06801deb30cbe', 'themes.js': 'd8a2b84de62a12a3bf51b189784a82be17cd7e6b064f4babdfc55546e3ae7c64', 'preferences.js': '218630fc650db3068f5b255d2edb10e1e0025ee0e03c25d24c2808cd8291d21f', 'popup.css': 'bf621dec012ea6b397270162dc45bd58fbd1468f1bf2946ff1e8356374756e8d', 'sw.js': 'e271b647b9118ec147dcd49fece851cb34f7b213378c2b14960d296484143c77', 'settings.html': '6c8310eb48cbb0d67d04db800d673c35763501d118f6932435de89f32ce52876', 'wallpaper.js': 'c7842748953bb90f031adc65f4a56bc24a7cd99c2c8d9bb0f7836bc805456253', 'groups.js': '44347fc30d50bcf45d920d32dd0029d25e9cbe07f2fb85907b2564f19fd2d8f6', 'style.css': '17cfe5606939385045caf87ef3af177446dd1a52b73ffb314afd2601cb2aa0c0', 'settings-ui.js': '33266d0a68fc3f246d4281d47754806d7677927ae6d742124ca73d78ae34d192', 'storage-commit.js': 'cf2151aa3aa96985c5b520eda7eafe69f6937acd550fe9263d770c3dd42f4888', 'menu-appearance.css': '6f4dc667ad2a4b0a146375126948a316e47dade4764e1a1150a48418f3280a80', 'images/bbc-icon.svg': 'eac5a1f892a98ec8cd1742e43f7a93184721b3a6480ac1cf481b282a044e617c', 'images/ntpure-sense-logo.svg': 'cac487c92b877a0d0fbeed2dd8e5e01912a4967885e74f901fa316e629103cee', 'images/ntpure-recall-logo.png': 'b33e2ee5d6172b1076a08410555cdd7d8a41de21bdd3bf83dc8acffdea1a0722', 'images/jt26ai-logo.png': 'eafc7de087b47b6d91d9586ca33d97512620c75e614195c9e0bf188fc9c1885b', 'images/ntpure-recall-logo.svg': '7220002c1722fa6949111f288f403ce3fb9cafca230c2b5b929c8d8adadf9f0c', 'images/ntpure-logo.svg': '37a3a0c697e673073c39d5da9b684856a723be9efdd94b45542ec9c6edc76831', 'images/ntpure-sense-logo.png': '30c3aad3719d03d0c48ac7ff2bac0d141989bafebf8baa4cbe8494ca8fc2733f', 'images/greasyfork.svg': 'ca96ac274e3cb1ff5e62bcb6bf917888256b28f8147a88405cfcaa0ae14c938d', 'images/glass-lens.svg': '3ff4482c174e58ea0bf4bc7a58b9ab652a0625d34928c5e27454c09bcb1eed48', 'images/ntpure-logo.png': 'ef7300c1a15480eccd102c1c56683ecdba0fe614e4f5a5e80ac27f84a268829b', 'extension/NTPure-3.3.4-source.zip': '647e6f1f200698bea87c68cf028c5805f8ed6a1cb28f88ad63fb332781ea5291', 'tests/image-guards.test.cjs': 'c68909d36a1ea6fbb69eb6d5e7ec01dded065d273124538c8e47db212e502ee4', 'tests/recall-regression.test.cjs': 'eafe17ae38b3465fdd7d1d60063e78ff1d998851f517d993038141b938f496b1'}
+
+          def verify_build():
+              wrong = []
+              for name, expected in HASHES.items():
+                  path = ROOT / name
+                  if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+                      wrong.append(name)
+              if wrong:
+                  raise AssertionError("These repository files differ from 3.3.4 candidate; copy them from the 3.3.4 candidate package first: " + ", ".join(wrong))
+              print("Exact 3.3.4 candidate runtime files verified", flush=True)
+
+          def serve_checked_out_copy(route):
+              url = urlsplit(route.request.url)
+              if url.scheme not in ("https", "http"):
+                  route.continue_()
+                  return
+              if url.hostname == "slim5hady68.github.io" and url.path.startswith("/NTPure/"):
+                  name = unquote(url.path[len("/NTPure/"):]) or "index.html"
+                  path = (ROOT / name).resolve()
+                  if path.is_relative_to(ROOT) and path.is_file():
+                      route.fulfill(path=str(path), content_type=mimetypes.guess_type(path)[0] or "application/octet-stream")
+                  else:
+                      route.fulfill(status=404, body="Fixture file not found")
+              else:
+                  # Never visit real external websites, accounts, or favicon services.
+                  route.abort()
+
+          def layout_ok(locator):
+              assert locator.evaluate("""e => {
+                const d=e.ownerDocument.documentElement, r=e.getBoundingClientRect();
+                return r.left>=-1 && r.right<=d.clientWidth+1 &&
+                  d.scrollWidth<=d.clientWidth+1;
+              }"""), "Content overflows the viewport horizontally"
+
+          def open_settings(page):
+              t = time.monotonic()
+              page.locator("#open-settings").tap()
+              expect(page.locator("#settings-sheet")).to_have_attribute("aria-hidden", "false")
+              frame = page.frame_locator("#settings-frame")
+              expect(frame.locator("#tab-general")).to_be_visible()
+              print(f"Settings opened in {(time.monotonic()-t)*1000:.0f} ms (CI only)", flush=True)
+              layout_ok(page.locator("#settings-sheet"))
+              return frame
+
+          def close_settings(page):
+              page.locator("#close-settings").tap()
+              expect(page.locator("#settings-sheet")).to_have_attribute("aria-hidden", "true")
+              expect(page.locator("main")).not_to_have_attribute("inert", "")
+
+          def export_backup(page, frame, destination):
+              with page.expect_download() as download:
+                  frame.locator("#export-backup").tap()
+              download.value.save_as(destination)
+              return json.loads(destination.read_text())
+
+          def settings_tests(page, tmp):
+              frame = open_settings(page)
+              page.screenshot(path=str(RESULTS / "phone-settings.png"))
+              frame.locator("#tab-shortcuts").tap()
+              data = export_backup(page, frame, tmp / "backup.json")
+              assert data["app"] == "NTPure"
+              data["shortcuts"][0] = {"name": "CI test shortcut", "url": "https://example.org/test"}
+              path = tmp / "restore.json"
+              path.write_text(json.dumps(data))
+              frame.locator("#backup-file").set_input_files(path)
+              expect(frame.locator("#status")).to_contain_text("Backup restored successfully.")
+              restored = export_backup(page, frame, tmp / "reexport.json")
+              assert restored["shortcuts"][0]["name"] == "CI test shortcut"
+              close_settings(page)
+              print("PASS Settings backup export/restore", flush=True)
+
+          def recovery_tests(page, context):
+              import statistics
+              cdp = context.new_cdp_session(page)
+              def heap():
+                  cdp.send("HeapProfiler.collectGarbage")
+                  return cdp.send("Runtime.getHeapUsage")["usedSize"]
+              def cycle():
+                  t = time.monotonic()
+                  open_settings(page)
+                  elapsed = (time.monotonic() - t)*1000
+                  close_settings(page)
+                  return elapsed
+              cycle()
+              baseline = heap()
+              times = [cycle() for _ in range(100)]
+              final = heap()
+              print(f"Settings cycles: 100, median {statistics.median(times):.0f}ms, max {max(times):.0f}ms; JS heap after GC {baseline} -> {final} bytes (not total browser RSS)", flush=True)
+              page.evaluate("document.querySelector('#settings-frame').src='about:blank'")
+              page.wait_for_function("document.querySelector('#settings-frame').contentWindow.location.href === 'about:blank'")
+              cycle()
+              print("PASS lost iframe recovery", flush=True)
+              for width,height in [(800,1280),(1280,800),(852,393),(360,640)]:
+                  page.set_viewport_size({"width":width,"height":height})
+                  frame = open_settings(page)
+                  layout_ok(frame.locator("html"))
+                  page.screenshot(path=str(RESULTS / f"settings-{width}x{height}.png"))
+                  close_settings(page)
+              page.set_viewport_size({"width":393,"height":852})
+              cdp.detach()
+
+          def fault_tests(context):
+              def ready(page):
+                  expect(page.locator("#settings-sheet")).to_have_attribute("aria-hidden","false",timeout=15000)
+                  expect(page.frame_locator("#settings-frame").locator("html")).to_have_attribute("data-ntpure-settings-ready","1")
+              page = context.new_page()
+              requested = 0
+              mode = "retry"
+              def intercept(route):
+                  nonlocal requested
+                  requested += 1
+                  if mode == "fail" or (mode == "retry" and requested == 1):
+                      route.fulfill(status=503, content_type="text/html", body="<html><body>Unavailable</body></html>")
+                  else:
+                      if mode == "slow":
+                          time.sleep(4.2)
+                      serve_checked_out_copy(route)
+              page.route("**/settings.html?*", intercept)
+              try:
+                  page.goto(HOME, wait_until="domcontentloaded")
+                  page.locator("#open-settings").tap()
+                  ready(page)
+                  assert requested >= 2
+                  close_settings(page)
+                  print("PASS automatic retry after failed first request", flush=True)
+                  mode = "fail"
+                  page.evaluate("document.querySelector('#settings-frame').src='about:blank'")
+                  page.wait_for_function("document.querySelector('#settings-frame').contentWindow.location.href === 'about:blank'")
+                  page.locator("#open-settings").tap()
+                  expect(page.locator("#ntpure-local-notice")).to_contain_text("Settings could not load", timeout=30000)
+                  expect(page.locator("#settings-sheet")).to_have_attribute("aria-hidden","true")
+                  mode = "ok"
+                  open_settings(page)
+                  # Discard a frame while open: it must recover without a second tap.
+                  page.evaluate("document.querySelector('#settings-frame').src='about:blank'")
+                  page.wait_for_function("document.querySelector('#settings-frame').contentDocument?.documentElement?.dataset.ntpureSettingsReady === '1'",timeout=15000)
+                  ready(page)
+                  close_settings(page)
+                  print("PASS exhausted retry followed by manual recovery and open-frame recovery", flush=True)
+                  mode = "slow"
+                  before = requested
+                  page.evaluate("document.querySelector('#settings-frame').src='about:blank'")
+                  page.wait_for_function("document.querySelector('#settings-frame').contentWindow.location.href === 'about:blank'")
+                  page.locator("#open-settings").tap()
+                  ready(page)
+                  assert requested == before+1, "Slow healthy load was needlessly restarted"
+                  close_settings(page)
+                  print("PASS slow 4.2-second load without redundant retry", flush=True)
+                  mode="ok"
+                  expect(page.locator("#ntpure-local-notice")).to_have_count(0,timeout=10000)
+                  page.route("**/popup.js?*",lambda route: route.fulfill(content_type="application/javascript",body="throw Error('Synthetic settings script fault')"))
+                  page.evaluate("document.querySelector('#settings-frame').src='about:blank'")
+                  page.wait_for_function("document.querySelector('#settings-frame').contentWindow.location.href === 'about:blank'")
+                  page.locator("#open-settings").tap()
+                  expect(page.locator("#ntpure-local-notice")).to_contain_text("Settings could not load",timeout=30000)
+                  expect(page.locator("#settings-sheet")).to_have_attribute("aria-hidden","true")
+                  page.unroute("**/popup.js?*")
+                  open_settings(page)
+                  close_settings(page)
+                  print("PASS incomplete control bindings cannot reveal Settings; retry succeeds", flush=True)
+              finally:
+                  page.close()
+
+          def seed_recall(worker):
+              now = int(time.time()*1000)
+              pages = {}
+              for i, (url, title) in enumerate([
+                  ("https://github.com/example/project/issues/17", "Issue 17 · GitHub"),
+                  ("https://github.com/example/project/issues/18", "Issue 18 · GitHub"),
+                  ("https://www.bbc.co.uk/news/story-one", "Story One - BBC"),
+                  ("https://www.bbc.co.uk/news/story-two", "Story Two - BBC"),
+                  ("https://example.org/old-pinned", "Old pinned fixture"),
+              ]):
+                  pages[url] = {"url": url, "title": title, "at": now-i*1000}
+              old = pages["https://example.org/old-pinned"]
+              old.update({"pinned": True, "at": now-60*86400000})
+              worker.evaluate("""pages => chrome.storage.local.set({
+                  resumeEnabled: true, resumeScroll: false,
+                  quickAccessMode: "recall", resumePages: pages
+              })""", pages)
+
+          def settle_recall(page):
+              # Cross-origin iframe coordinates move with the outer sheet animation
+              # and automatic height adjustment. Wait for actual stable geometry,
+              # not merely visibility, before injecting a touch gesture.
+              page.wait_for_function("""() => {
+                const sheet = document.querySelector('.ntpure-recall-sheet');
+                return sheet && sheet.getAnimations().every(a=>a.playState!=='running');
+              }""", timeout=5000)
+              page.evaluate("""() => new Promise((resolve,reject) => {
+                let previous='', stable=0, started=performance.now();
+                function sample(){
+                  const sheet=document.querySelector('.ntpure-recall-sheet');
+                  const frame=sheet?.querySelector('iframe');
+                  if(!frame)return reject(Error('Recall iframe disappeared'));
+                  const r=frame.getBoundingClientRect();
+                  const key=[r.x,r.y,r.width,r.height].map(n=>Math.round(n*10)).join(',');
+                  stable=key===previous?stable+1:0;
+                  previous=key;
+                  if(stable>=6)return resolve();
+                  if(performance.now()-started>3000)return reject(Error('Recall geometry remained unstable'));
+                  requestAnimationFrame(sample);
+                }
+                requestAnimationFrame(sample);
+              })""")
+
+          def trace_recall(frame):
+              frame.locator("html").evaluate("""e=>{
+                const d=e.ownerDocument;
+                d.__ciTouchTrace=[];
+                for(const type of ['pointerdown','pointerup','pointercancel','touchstart','touchend','touchcancel','click']){
+                  d.addEventListener(type,ev=>{
+                    const t=ev.target.closest?.('button');
+                    const record={type, trusted:ev.isTrusted, button:t?.getAttribute('aria-label')||t?.textContent?.trim().slice(0,80)||'', target:ev.target.tagName, prevented:ev.defaultPrevented};
+                  d.__ciTouchTrace.push(record);
+                  setTimeout(()=>{record.prevented=ev.defaultPrevented;},0);
+                  },true);
+                }
+              }""")
+
+          def recall_tests(page, worker, width, height, theme, reduced):
+              page.set_viewport_size({"width": width, "height": height})
+              page.evaluate("""([theme, reduced]) => {
+                localStorage.setItem("ntpure-menu-theme",theme);
+                localStorage.setItem("ntpure-reduce-effects",String(reduced));
+                window.dispatchEvent(new Event("ntpure-menu-theme-restored"));
+              }""", [theme, reduced])
+              seed_recall(worker)
+              trigger = page.locator("#open-settings")
+              expect(trigger).to_have_attribute("aria-label", "Open Recall")
+              trigger.tap()
+              sheet = page.locator(".ntpure-recall-sheet")
+              expect(sheet).to_be_visible()
+              frame = page.frame_locator(".ntpure-recall-sheet iframe")
+              expect(frame.locator("html")).to_have_attribute("data-ntpure-menu-theme", theme)
+              expect(frame.locator("html")).to_have_attribute("data-ntpure-reduce-effects", str(reduced).lower())
+              github = frame.get_by_role("button", name="GitHub, 2 pages", exact=True)
+              bbc = frame.get_by_role("button", name="BBC, 2 pages", exact=True)
+              expect(github).to_be_visible()
+              expect(frame.locator(".recall-pinned")).to_have_count(1)
+              expect(bbc).to_have_attribute("aria-expanded", "false")
+              settle_recall(page)
+              trace_recall(frame)
+              scenario = f"{width}x{height}, {theme}, reduced={reduced}"
+              print(f"Tap GitHub group in {scenario}", flush=True)
+              # A real app failure must remain a failure. Only use a trusted mouse
+              # click when Chromium delivered a complete, uncanceled touch sequence
+              # to the intended button but failed to synthesize the native click.
+              use_mouse = False
+              def event_trace():
+                  return frame.locator("html").evaluate("e=>e.ownerDocument.__ciTouchTrace")
+              def missing_native_click(trace):
+                  events = [e for e in trace if e["trusted"] and e["button"] == "GitHub, 2 pages"]
+                  types = {e["type"] for e in events}
+                  return (
+                      {"pointerdown", "pointerup", "touchstart", "touchend"} <= types
+                      and not any(e["type"] == "click" for e in trace)
+                      and not any(e.get("prevented") for e in events)
+                      and not ({"pointercancel", "touchcancel"} & types)
+                  )
+              github.tap()
+              try:
+                  expect(github).to_have_attribute("aria-expanded", "true", timeout=2000)
+                  print(f"PASS trusted touch group expansion: {scenario}", flush=True)
+              except AssertionError:
+                  trace = event_trace()
+                  print("Recall touch event trace:", trace, flush=True)
+                  if not missing_native_click(trace):
+                      raise
+                  message = f"Touch emulation did not synthesize a click in Recall ({scenario}); trusted mouse used for remaining functional checks. Real touch not validated."
+                  TOUCH_WARNINGS.append(message)
+                  print(f"::warning::{message}", flush=True)
+                  github.click()
+                  expect(github).to_have_attribute("aria-expanded", "true")
+                  use_mouse = True
+              def activate(locator):
+                  if use_mouse:
+                      locator.click()
+                  else:
+                      locator.tap()
+              expect(bbc).to_have_attribute("aria-expanded", "false")
+              expanded = frame.locator(".recall-group-open")
+              expect(expanded.locator(".recall-child")).to_have_count(2)
+              settle_recall(page)
+              layout_ok(sheet)
+              layout_ok(expanded)
+              group_border = expanded.evaluate("e=>getComputedStyle(e).borderTopColor")
+              more = expanded.locator(".recall-more").first
+              # The selected card must remain visible and the floating menu must not alter grid size.
+              activate(more)
+              menu = frame.locator(".recall-action-menu")
+              expect(menu).to_be_visible()
+              expect(frame.locator(".recall-page-card.recall-action-active")).to_have_count(1)
+              assert menu.evaluate("e=>getComputedStyle(e).borderTopColor") == group_border
+              layout_ok(menu)
+              assert menu.evaluate("""e=> {
+                  const r=e.getBoundingClientRect();
+                  return r.top>=-1 && r.bottom<=e.ownerDocument.documentElement.clientHeight+1;
+              }"""), "Recall actions menu off-screen"
+              page.screenshot(path=str(RESULTS / f"recall-{width}x{height}-{theme}.png"))
+              activate(menu.get_by_role("button", name="Pin", exact=True))
+              expect(frame.locator(".recall-pinned")).to_have_count(2)
+              settle_recall(page)
+              assert worker.evaluate("""async()=>Object.values(
+                  (await chrome.storage.local.get("resumePages")).resumePages
+              ).filter(p=>p.pinned===true).length""") == 2
+              activate(frame.locator("#close-dashboard"))
+              expect(sheet).to_have_count(0)
+              print(f"PASS Recall {scenario}; input={'mouse fallback' if use_mouse else 'touch'}", flush=True)
+
+          def main():
+              verify_build()
+              with tempfile.TemporaryDirectory() as directory:
+                  tmp = Path(directory)
+                  ext = tmp / "extension"
+                  with zipfile.ZipFile(EXT_ZIP) as z:
+                      z.extractall(ext)
+                  with sync_playwright() as p:
+                      context = p.chromium.launch_persistent_context(
+                          str(tmp / "profile"), channel="chromium", headless=True,
+                          args=["--disable-extensions-except="+str(ext), "--load-extension="+str(ext)],
+                          viewport={"width":393,"height":852}, device_scale_factor=2,
+                          is_mobile=True, has_touch=True, accept_downloads=True,
+                      )
+                      try:
+                          context.route("**/*", serve_checked_out_copy)
+                          worker = context.service_workers[0] if context.service_workers else context.wait_for_event("serviceworker", timeout=15000)
+                          assert worker.url.startswith(f"chrome-extension://{EXT_ID}/"), worker.url
+                          assert worker.evaluate("chrome.runtime.getManifest().version") == "3.3.4"
+                          print("PASS Chromium launched and exact NTPure extension active", flush=True)
+                          print(f"Extension worker: {worker.url}", flush=True)
+                          worker.evaluate("()=>chrome.storage.local.clear()")
+                          page = context.new_page()
+                          page.on("dialog", lambda dialog: dialog.accept())
+                          page.goto(HOME, wait_until="domcontentloaded")
+                          expect(page.locator("#shortcuts")).to_be_visible()
+                          settings_tests(page, tmp)
+                          recovery_tests(page, context)
+                          fault_tests(context)
+                          for width, height in [(393,852),(800,1280),(1280,800)]:
+                              for theme, reduced in [("dark", False),("light",True)]:
+                                  recall_tests(page,worker,width,height,theme,reduced)
+                          print("PASS All scheduled real Chromium functional checks", flush=True)
+                          if TOUCH_WARNINGS:
+                              print("PARTIAL TOUCH COVERAGE: " + str(len(TOUCH_WARNINGS)) + " scenario(s) required trusted mouse input.", flush=True)
+                          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+                          if summary:
+                              with open(summary,"a") as out:
+                                  out.write("## NTPure 3.3.4 candidate browser test results\n\n")
+                                  out.write("Functional checks passed in Chromium.\n\n")
+                                  if TOUCH_WARNINGS:
+                                      out.write("**Touch coverage incomplete:** browser touch emulation did not activate some buttons. Physical Android touch testing is still required.\n\n")
+                                      for warning in TOUCH_WARNINGS:
+                                          out.write("- " + warning + "\n")
+                                  else:
+                                      out.write("All tested group touch activations passed. Physical device testing remains separate.\n")
+                      except Exception:
+                          for i, page in enumerate(context.pages):
+                              try:
+                                  page.screenshot(path=str(RESULTS / f"failure-{i}.png"),timeout=5000)
+                              except Exception:
+                                  pass
+                          raise
+                      finally:
+                          context.close()
+
+          if __name__ == "__main__":
+              main()
+          PYTHON
+          /tmp/ntpure-venv/bin/python /tmp/ntpure_browser_tests.py
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ntpure-334-candidate-browser-results
+          path: ntpure-browser-results/
+          if-no-files-found: ignore
+          retention-days: 7
+

@@ -7,23 +7,11 @@
   const frame = document.getElementById('settings-frame');
   const source = frame.dataset.src;
   const target = new URL(source, location.href);
-  let open = false, pending = false, started = false, ready = null, frameReported = null;
+  const LOAD_DEADLINE = 12000; // allow slow but healthy connections to finish
+  let open = false, pending = false, started = false, ready = null, retried = false;
   let settleTask = 0, openTimer = 0;
   const visible = () => document.visibilityState !== 'hidden';
 
-  // Settings are loaded on demand, then retained for fast repeat openings.
-  function startFrame(retry = false) {
-    if (!retry && started) return;
-    if (settleTask) cancelAnimationFrame(settleTask);
-    settleTask = 0;
-    started = true;
-    ready = frameReported = null;
-    frame.src = source;
-    delete frame.dataset.src;
-  }
-
-  // Only trust the expected same-origin settings document; the iframe's initial
-  // about:blank load (or a failed navigation) must not mark it as ready.
   function settingsDocument() {
     try {
       const url = new URL(frame.contentWindow.location.href);
@@ -35,143 +23,122 @@
   }
   function initialised() {
     const doc = settingsDocument();
-    return doc && (frameReported === doc || doc.readyState === 'complete') ? doc : null;
+    return doc?.documentElement.dataset.ntpureSettingsReady === '1' ? doc : null;
+  }
+  function cancelSettle() { if (settleTask) cancelAnimationFrame(settleTask); settleTask=0; }
+  function startFrame() {
+    cancelSettle();
+    started=true;ready=null;
+    frame.src=source;
   }
   function setHeight(height) {
     if (!Number.isFinite(height) || height <= 0) return;
     panel.style.setProperty('--ntpam-sheet-height', Math.max(240, Math.ceil(height)+36)+'px');
   }
   function measure() {
-    const doc = settingsDocument();
-    if (doc?.body.offsetHeight > 0) setHeight(doc.body.offsetHeight+6);
+    const doc=settingsDocument();
+    if(doc?.body.offsetHeight>0)setHeight(doc.body.offsetHeight+6);
   }
   function cancelPending() {
-    pending = false;
-    if (openTimer) clearTimeout(openTimer);
-    openTimer = 0;
+    pending=false;
+    if(openTimer)clearTimeout(openTimer);
+    openTimer=0;
     trigger.removeAttribute('aria-busy');
   }
   function reveal() {
-    if (open || !visible() || document.querySelector('main')?.inert) { cancelPending(); return; }
-    cancelPending();
-    // Resolve the current intrinsic height while the panel is still offscreen.
-    measure();
-    open = true;
-    backdrop.hidden = false;
-    panel.inert = false;
-    panel.setAttribute('aria-hidden','false');
+    if(open||!visible()||document.querySelector('main')?.inert||!initialised()){cancelPending();return;}
+    cancelPending();measure();open=true;
+    backdrop.hidden=false;panel.inert=false;panel.setAttribute('aria-hidden','false');
     trigger.setAttribute('aria-expanded','true');
-    requestAnimationFrame(() => { if (open) panel.classList.add('is-open'); });
+    requestAnimationFrame(()=>{if(open)panel.classList.add('is-open');});
     window.NTPureLayers?.enter(panel,closeButton,closeSettings);
   }
   function closeSettings() {
     cancelPending();
-    if (!open) return;
-    open = false;
-    panel.classList.remove('is-open');
-    backdrop.hidden = true;
-    panel.inert = true;
-    panel.setAttribute('aria-hidden','true');
-    trigger.setAttribute('aria-expanded','false');
+    if(!open)return;
+    open=false;panel.classList.remove('is-open');backdrop.hidden=true;panel.inert=true;
+    panel.setAttribute('aria-hidden','true');trigger.setAttribute('aria-expanded','false');
     window.NTPureLayers?.leave(panel);
   }
   function markReady() {
-    if ((ready && ready === settingsDocument()) || settleTask || !initialised()) return;
-    // The height message/load means controls are bound. Give initial layout
-    // and extension integration a paint before showing the panel.
-    settleTask = requestAnimationFrame(() => {
-      settleTask = requestAnimationFrame(() => {
-        settleTask = 0;
-        const doc = initialised();
-        if (!doc) return;
-        ready = doc;
-        measure();
-        if (pending) reveal();
+    const doc=initialised();
+    if(!doc||settleTask||(ready===doc&&!pending))return;
+    settleTask=requestAnimationFrame(()=>{
+      settleTask=requestAnimationFrame(()=>{
+        settleTask=0;
+        if(initialised()!==doc)return;
+        ready=doc;measure();if(pending)reveal();
       });
     });
   }
-  function waitForFrame(retried = false) {
-    openTimer = setTimeout(() => {
-      openTimer = 0;
-      if (!pending) return;
-      const doc = initialised();
-      if (doc) { ready = doc; reveal(); return; }
-      if (!retried) {
-        // Retry once only while this opening is still requested.
-        startFrame(true);
-        markReady();
-        waitForFrame(true);
-        return;
-      }
-      cancelPending();
-      started = false;
-      ready = frameReported = null;
-      window.ntpNotice?.('Settings could not load. Tap Settings to retry.');
-    }, 3000);
+  function failAttempt() {
+    if(!pending)return;
+    if(openTimer)clearTimeout(openTimer);
+    openTimer=0;
+    if(!retried){retried=true;startFrame();waitForFrame();return;}
+    cancelPending();cancelSettle();started=false;ready=null;
+    window.ntpNotice?.('Settings could not load. Tap Settings to retry.');
+  }
+  function waitForFrame() {
+    if(openTimer)clearTimeout(openTimer);
+    openTimer=setTimeout(()=>{
+      openTimer=0;
+      if(!pending)return;
+      if(initialised()){ready=initialised();reveal();return;}
+      failAttempt();
+    },LOAD_DEADLINE);
   }
   function requestOpen() {
-    if (open) return;
-    if (pending) { cancelPending(); return; }
-    const doc = settingsDocument();
-    if (ready && doc === ready) { reveal(); return; }
-    // A previously ready frame has disappeared or navigated away. Do not
-    // wait for a timeout before recovering it.
-    const lost = !!ready && !doc;
-    ready = null;
-    pending = true;
+    if(open)return;
+    if(pending){cancelPending();return;}
+    const doc=initialised();
+    if(ready&&doc===ready){reveal();return;}
+    const lost=!!ready&&!doc;
+    ready=null;pending=true;retried=false;
     trigger.setAttribute('aria-busy','true');
-    startFrame(lost);
-    markReady();
-    waitForFrame();
+    if(!started||lost)startFrame();
+    markReady();waitForFrame();
   }
-  frame.addEventListener('load', () => {
-    const doc = settingsDocument();
-    if (ready && ready !== doc) {
-      ready = null;
-      if (!doc && !pending) started = false;
+  frame.addEventListener('load',()=>{
+    const doc=initialised();
+    if(open&&ready!==doc){
+      // A navigated or discarded open document must not leave a blank dialog.
+      closeSettings();started=!!doc;ready=null;
+      if(visible())requestOpen();
+      return;
     }
-    if (frameReported !== doc) frameReported = null;
-    markReady();
+    if(ready&&ready!==doc){ready=null;if(!pending)started=false;}
+    if(doc){markReady();return;}
+    if(!pending){started=false;return;}
+    // Ignore the iframe's initial about:blank event. A completed nonblank
+    // document without the binding marker is an explicit failure, not slowness.
+    try{if(frame.contentWindow.location.href==='about:blank')return;}catch{}
+    failAttempt();
   });
-  window.addEventListener('message', event => {
-    if (event.origin !== location.origin || event.source !== document.getElementById('settings-frame').contentWindow) return;
-    if (event.data?.type === 'ntpure-adjust-wallpaper') {window.startWallpaperAdjust?.().then(ok=>{if(ok)closeSettings();});}
-    if (event.data?.type === 'ntpure-preview-wallpaper' && typeof event.data.image==='string') {
-      window.startWallpaperAdjust?.(event.data.image).then(ok=>{
-        if(ok)closeSettings();
-        else event.source.postMessage({type:'ntpure-wallpaper-result',status:'error'},location.origin);
-      });
+  window.addEventListener('message',async event=>{
+    if(event.origin!==location.origin||event.source!==frame.contentWindow||!settingsDocument())return;
+    const {type}=event.data||{};
+    if(type==='ntpure-settings-ready-v1'){markReady();return;}
+    if(type==='ntpam-settings-height'&&Number.isFinite(event.data.height)){setHeight(event.data.height);return;}
+    if(!initialised())return;
+    if(type==='ntpure-adjust-wallpaper'||(type==='ntpure-preview-wallpaper'&&typeof event.data.image==='string')){
+      const doc=initialised();
+      let ok=false;
+      try{ok=!!await window.startWallpaperAdjust?.(type==='ntpure-preview-wallpaper'?event.data.image:undefined);}catch{}
+      if(initialised()!==doc)return;
+      if(ok)closeSettings();
+      else if(type==='ntpure-preview-wallpaper')event.source.postMessage({type:'ntpure-wallpaper-result',status:'error'},location.origin);
+      else window.ntpNotice?.('Unable to adjust wallpaper.');
     }
-    if (event.data?.type === 'ntpam-edit-shortcuts'||event.data?.type === 'ntpure-dismiss-settings') closeSettings();
-    if (event.data?.type === 'ntpam-wallpaper-updated') {
-      window.applyNtpWallpaper?.();
-    }
-    if (event.data?.type === 'ntpam-settings-height' && Number.isFinite(event.data.height)) {
-      // CSS caps against the live viewport, including mobile browser toolbars.
-      setHeight(event.data.height);
-      const doc = settingsDocument();
-      if (doc) frameReported = doc;
-      markReady();
-    }
+    if(type==='ntpam-edit-shortcuts'||type==='ntpure-dismiss-settings')closeSettings();
+    if(type==='ntpam-wallpaper-updated')window.applyNtpWallpaper?.();
   });
-  trigger.addEventListener('click', requestOpen);
-  closeButton.addEventListener('click', closeSettings);
-  backdrop.addEventListener('click', closeSettings);
-  // A cold open can be cancelled without leaving a late-opening dialog behind.
-  document.addEventListener('pointerdown', event => {
-    if (pending && !trigger.contains(event.target)) cancelPending();
-  }, true);
-  document.addEventListener('keydown', event => {
-    if (pending && event.key === 'Escape') { cancelPending(); event.preventDefault(); }
-  }, true);
-  document.addEventListener('visibilitychange', () => {
-    if (visible()) { if(started)markReady(); }
-    else cancelPending();
-  });
-  window.addEventListener('pagehide', () => {
-    cancelPending();
-    if (settleTask) cancelAnimationFrame(settleTask);
-    settleTask = 0;
-  });
-  window.addEventListener('pageshow', () => { if(started)markReady(); });
+  trigger.addEventListener('click',requestOpen);
+  closeButton.addEventListener('click',closeSettings);
+  backdrop.addEventListener('click',closeSettings);
+  document.addEventListener('pointerdown',event=>{if(pending&&!trigger.contains(event.target))cancelPending();},true);
+  document.addEventListener('keydown',event=>{if(pending&&event.key==='Escape'){cancelPending();event.preventDefault();}},true);
+  document.addEventListener('visibilitychange',()=>{if(visible()){if(started)markReady();}else cancelPending();});
+  window.addEventListener('pagehide',()=>{cancelPending();cancelSettle();});
+  window.addEventListener('pageshow',()=>{if(started)markReady();});
 })();

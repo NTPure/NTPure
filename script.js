@@ -123,6 +123,8 @@ iconUpload.addEventListener("change", async () => {
   if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 5*1024*1024) { error.textContent = "Choose a PNG, JPG or WebP smaller than 5 MB."; return; }
   let bitmap, canvas;
   try {
+    await ntpCheckImageFile(file,NTPURE_MAX_ICON_PIXELS);
+    if(revision!==iconUploadRevision||modal.hidden||iconSource.value!=='upload')return;
     bitmap = await createImageBitmap(file);
     canvas = document.createElement('canvas'); canvas.width=96; canvas.height=96;
     const ctx = canvas.getContext('2d');
@@ -1058,12 +1060,13 @@ function paintWallpaperCrop(photo,p){
   starting=true;
   try{
    const saved=readWallpaper();
+   if(image!==null)ntpCheckImageData(image);
    pendingImage=image;wallpaperRevision=localStorage.getItem(WALLPAPER_KEY);cropRevision=[preferences.wallZoom,preferences.wallX,preferences.wallY];
    draftDarkness=clamp(Number(saved.darkness??35)||0,0,90);
    applyWallpaper(image===null?null:{image,darkness:draftDarkness});
    const img=photo();if(!img?.getAttribute('src'))throw Error('No wallpaper');
    try{await img.decode();}catch{if(!img.naturalWidth)throw Error('Image unavailable');}
-   if(img.naturalWidth*img.naturalHeight>100000000)throw Error('Image is too large');
+   if(img.naturalWidth*img.naturalHeight>NTPURE_MAX_IMAGE_PIXELS)throw Error('Image is too large');
    draft={wallZoom:preferences.wallZoom,wallX:preferences.wallX,wallY:preferences.wallY};
    const g=wallpaperGeometry(img,draft);if(!g)throw Error('Image unavailable');
    draft.wallZoom=clamp(draft.wallZoom,g.min,300);range.min=g.min;points.clear();base=null;overlay.hidden=false;

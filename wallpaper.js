@@ -28,6 +28,7 @@ fileInput.addEventListener('change',async()=>{
  if(file.size>Math.floor(NTPURE_MAX_IMAGE_CHARS*3/4)-32){status.textContent='Choose an image smaller than 24 MB.';return;}
  status.textContent='Reading original photo without canvas…';
  try{
+  await ntpCheckImageFile(file);
   const data=await new Promise((resolve,reject)=>{
    const reader=new FileReader();
    reader.onload=()=>resolve(reader.result);
@@ -35,14 +36,8 @@ fileInput.addEventListener('change',async()=>{
    reader.readAsDataURL(file);
   });
   if(!ntpIsImageData(data))throw Error('Invalid image data.');
-  // Check decoding in an actual image element before touching saved storage.
-  const dimensions=await new Promise((resolve,reject)=>{
-   const test=new Image();
-   test.onload=()=>resolve([test.naturalWidth,test.naturalHeight]);
-   test.onerror=()=>reject(new Error('The original photo could not be displayed.'));
-   test.src=data;
-  });
-  if(!dimensions[0]||!dimensions[1]||dimensions[0]*dimensions[1]>100000000)throw Error('Photo has no visible dimensions.');
+  // The parent decodes once inside the editor, reports failure and never
+  // commits an image that cannot be displayed. Avoid a second large bitmap here.
   // Keep the original in memory until the editor explicitly saves.
   if(openAdjustment(data))status.textContent='Previewing wallpaper…';
 
@@ -50,4 +45,5 @@ fileInput.addEventListener('change',async()=>{
 });
 remove.addEventListener('click',removeWallpaper);
 syncWallpaper();
+document.documentElement.dataset.ntpureWallpaperBound="true";
 })();
