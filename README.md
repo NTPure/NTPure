@@ -20,14 +20,14 @@ No extra search bar or unnecessary widgets. Just your shortcuts and the features
 ## Screenshots
 
 <p align="center">
-  <a href="images/readme-recall-group.webp"><img src="images/readme-recall-group.webp" alt="Recall with the page actions menu open" width="48%"></a>
-  <a href="images/readme-general-settings.webp"><img src="images/readme-general-settings.webp" alt="General settings in light mode" width="48%"></a>
+  <a href="images/readme-331-recall.webp"><img src="images/readme-331-recall.webp" alt="Recall with the page actions menu open" width="48%"></a>
+  <a href="images/readme-331-general.webp"><img src="images/readme-331-general.webp" alt="General settings in light mode" width="48%"></a>
 </p>
 <p align="center"><sub>NTPure-Recall · General settings (light)</sub></p>
 
 <p align="center">
-  <a href="images/readme-shortcuts-settings.webp"><img src="images/readme-shortcuts-settings.webp" alt="Standard grid settings in dark mode" width="48%"></a>
-  <a href="images/readme-grouped-shortcuts.webp"><img src="images/readme-grouped-shortcuts.webp" alt="Grouped shortcut settings in light mode" width="48%"></a>
+  <a href="images/readme-331-standard-grid.webp"><img src="images/readme-331-standard-grid.webp" alt="Standard grid settings in dark mode" width="48%"></a>
+  <a href="images/readme-331-grouped-grid.webp"><img src="images/readme-331-grouped-grid.webp" alt="Grouped shortcut settings in light mode" width="48%"></a>
 </p>
 <p align="center"><sub>Standard grid (dark) · Grouped shortcuts (light)</sub></p>
 
