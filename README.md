@@ -13,11 +13,13 @@ No extra search bar or unnecessary widgets. Just your shortcuts and the features
 ## Make it yours
 
 - **Shortcuts:** Choose a grid with 4–6 columns, 1–3 rows and up to five swipeable pages, or organise your websites into labelled groups. Adjust spacing and vertical position, use folders and rearrange shortcuts by dragging them.
-- **Icons:** Choose Floating icons, Smoked Glass or Full Tiles. Adjust their size, hide labels, choose a favicon source or upload your own artwork.
+- **Icons:** Choose Floating icons, Smoked Crystal or Full Tiles. Adjust their size, hide labels, choose a favicon source or upload your own artwork. Smoked Crystal features a custom rim colour and adjustable smoke intensity.
 - **Appearance:** Set a background colour or wallpaper with live zoom, positioning and dimming. Add an optional clock and date, customise the settings icon and save your favourite appearances as themes.
 - **Menus:** Choose light or dark independently of the home screen, with an option to reduce blur, glare and motion.
 
 ## Screenshots
+
+*Icon-style screenshot shows the previous glass treatment; the Smoked Crystal RC uses the updated finish.*
 
 <p align="center">
   <a href="images/readme-331-recall.webp"><img src="images/readme-331-recall.webp" alt="Recall with the page actions menu open" width="48%"></a>
@@ -67,7 +69,7 @@ Save and open a new tab. A homepage setting alone will not replace your new tab 
 
 For browsers without a suitable new tab URL setting, or to use Recall:
 
-1. [Download the extension (CRX)](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.3.2.crx).
+1. [Download the extension (CRX)](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.3.3-RC1.crx).
 2. Install it through a browser that supports direct CRX installation, such as BareBrowser on Android.
 3. Disable any other new tab override and open a new tab.
 
@@ -75,7 +77,7 @@ Standard Chrome may restrict direct CRX installation. Most website updates do no
 
 **Updating:** Install new extension versions over your existing installation. Uninstalling or downgrading may erase Recall data.
 
-[Extension source ZIP](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.3.2-source.zip)
+[Extension source ZIP](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.3.3-RC1-source.zip)
 
 ## A few useful tips
 
@@ -110,7 +112,7 @@ See [Branding Guidelines](BRANDING.md) for use of the NTPure name, logos and vis
 ## Credits
 
 - **d3ward** – Kiwi icon retrieval inspiration.
-- **DrumDestroyer** – Icon concept inspiration.
+- **Hooolm & DrumDestroyer** – Inspiration for the Smoked Crystal icon concept. NTPure uses its own independently developed glass effect and does not include artwork from their icon pack.
 
 *Minimalist by design. Personalised by you.*
 

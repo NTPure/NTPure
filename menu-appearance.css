@@ -70,11 +70,6 @@ html[data-ntpure-menu-theme=light] .modal-overlay :is(.remove-button,#folder-del
 html[data-ntpure-menu-theme=light] .modal-overlay input::placeholder{color:var(--menu-muted)!important}
 html[data-ntpure-menu-theme=light] .ntpure-quick-menu,html[data-ntpure-menu-theme=light] .ntpure-recall-sheet{background:var(--menu-bg)!important;color:var(--menu-ink)!important;border-color:var(--menu-line)!important}
 html[data-ntpure-menu-theme=light] .ntpure-quick-menu button{color:var(--menu-ink)!important;border-color:var(--menu-line)!important}
-/* Quick Access symbols follow the menu palette, not the home-screen N colour.
-   Match the existing inline SVG paths so installed extensions also pick up the hosted fix. */
-html[data-ntpure-menu-theme=light] .ntpure-quick-menu button[aria-label="NTPure Settings"] svg path[stroke="#000000"]{stroke:none}
-html[data-ntpure-menu-theme=light] .ntpure-quick-menu button[aria-label="NTPure Settings"] svg path[stroke="#FFFFFF"]{stroke:var(--menu-ink)}
-html[data-ntpure-menu-theme=light] .ntpure-quick-menu button[aria-label="Recall"] svg path{stroke:var(--menu-accent)}
 html[data-ntpure-menu-theme=light] .ntpure-recall-sheet iframe{background:var(--menu-bg)!important;color-scheme:light!important}
 @media(min-width:700px) and (min-height:500px){
  .ntpure-recall-sheet{max-width:min(90vw,1000px)!important}
