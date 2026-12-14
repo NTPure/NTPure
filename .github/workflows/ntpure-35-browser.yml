@@ -29,8 +29,10 @@ jobs:
           node browser-check/browser-smoke.cjs
           node browser-check/storage-smoke.cjs
           node browser-check/storage-benchmark.cjs | tee browser-results/storage-benchmark.json
-      - name: Unpacked upgrade without cache clearing
-        run: NTPURE_NORMAL_UPGRADE=1 node browser-check/storage-smoke.cjs
+      - name: Install native consent test tools
+        run: sudo apt-get update -qq && sudo apt-get install -y xvfb xdotool imagemagick tesseract-ocr
+      - name: Real consent and automatic in-place upgrade
+        run: xvfb-run -a -s '-screen 0 1280x960x24' node browser-check/automatic-upgrade.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
