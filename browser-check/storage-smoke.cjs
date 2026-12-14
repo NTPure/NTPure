@@ -23,10 +23,17 @@ const fixture='<html lang="en"><head><meta name="viewport" content="width=device
  assert.equal(seed.id,id);await context.close();context=null;
  fs.rmSync(dir,{recursive:true,force:true});fs.cpSync(newExt,dir,{recursive:true});
  context=await launch();worker=await getWorker(context);assert.equal(new URL(worker.url()).host,id,'extension ID changed');
+ // Unpacked extensions can retain the previous registered worker script in a
+ // persisted profile. Reload the unpacked extension as Chrome's reload button does.
+ const replacement=context.waitForEvent('serviceworker',{predicate:w=>w!==worker&&new URL(w.url()).host===id,timeout:20000});
+ await worker.evaluate(()=>chrome.runtime.reload()).catch(()=>{});
+ worker=await replacement;
+ const runtime=await worker.evaluate(()=>({version:chrome.runtime.getManifest().version,store:typeof globalThis.RecallStore}));
+ assert.equal(runtime.version,'3.5.0.9');assert.equal(runtime.store,'object','upgraded worker did not load RecallStore');
  // Optional website permissions require a real user consent prompt. Do not
  // bypass it in this headless test. Invoke migration on the same persisted
  // synthetic legacy records, then enable the display flag only to inspect UI.
- await worker.evaluate(async()=>{await queue;await RecallStore.migrate();await chrome.storage.local.set({resumeScroll:true});});
+ await worker.evaluate(async()=>{await queue;await globalThis.RecallStore.migrate();await chrome.storage.local.set({resumeScroll:true});});
  // Exercise actual official-host content script and extension dashboard with
  // an isolated, synthetic fixture; no real history or external host required.
  await context.route('https://ntpure.app/**',route=>route.fulfill({status:200,contentType:'text/html',body:fixture}));
