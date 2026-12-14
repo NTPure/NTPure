@@ -8,7 +8,9 @@ NTPure is a customisable new tab page for people who prefer a clean, uncomplicat
 
 No extra search bar or unnecessary widgets. Just your shortcuts and the features you choose.
 
-**[Open NTPure](https://slim5hady68.github.io/NTPure/)**
+**[Open NTPure.app](https://ntpure.app/)** — the official home of NTPure.
+
+Version 3.5 is available for both the web app and extension. The [original GitHub Pages address](https://slim5hady68.github.io/NTPure/) remains supported.
 
 ## Make it yours
 
@@ -59,7 +61,7 @@ Reading-position memory requires additional website access. Restoration depends 
 
 If your browser supports this option, enter:
 
-`https://slim5hady68.github.io/NTPure/`
+`https://ntpure.app/`
 
 Save and open a new tab. A homepage setting alone will not replace your new tab page.
 
@@ -67,15 +69,19 @@ Save and open a new tab. A homepage setting alone will not replace your new tab 
 
 For browsers without a suitable new tab URL setting, or to use Recall:
 
-1. [Download the extension (CRX)](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.4.crx).
+1. [Download the extension (CRX)](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.5.crx).
 2. Install it through a browser that supports direct CRX installation, such as BareBrowser on Android.
-3. Disable any other new tab override and open a new tab.
+3. Disable any other new tab override. Open the NTPure extension menu and choose **New Tab Page URL**: NTPure.app, the original GitHub Pages address, or a custom HTTP(S) URL. Save your choice and open a new tab.
 
 Standard Chrome may restrict direct CRX installation. Most website updates do not require an extension update.
 
-**Updating:** Install new extension versions over your existing installation. Uninstalling or downgrading may erase Recall data.
+**Updating:** Install new extension versions over your existing installation. Fresh installations default to NTPure.app; existing installations retain their selected destination, or the original address if no choice was previously saved. Uninstalling or downgrading may erase Recall data.
 
-[Extension source ZIP](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.4-source.zip)
+**Moving to NTPure.app:** The two official addresses have separate website storage. On the original site, export a backup in **Settings → Shortcuts → Backup & restore**. Select NTPure.app, open a new tab and restore your backup there. Recall history stays with the extension; it does not need to be moved.
+
+A custom new tab URL receives no NTPure-specific settings integration. The extension menu still opens the last selected official NTPure site.
+
+[Extension source ZIP](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.5-source.zip)
 
 ## A few useful tips
 
@@ -95,11 +101,11 @@ Favicons may be requested from Kiwi, Google or the shortcut website. See the [pr
 
 ## Lightweight by design
 
-NTPure is event-driven, with no continuous background polling. Settings load on demand, and Recall avoids redundant updates from unrelated tab closures. Earlier testing on a Pixel 7 Pro in BareBrowser observed approximately 45 MB of memory use when the extension's service worker was active; actual usage varies.
+NTPure is event-driven, with no continuous background polling. Settings load on demand, and Recall avoids redundant updates from unrelated tab closures. Version 3.5 also optimises local storage by separating reading positions and product details into per-page records, reducing unnecessary storage writes. Earlier testing on a Pixel 7 Pro in BareBrowser observed approximately 45 MB of memory use when the extension's service worker was active; actual usage varies.
 
-## Looking ahead
+## Project and distribution
 
-NTPure has secured **NTPure.app** as its future home. A Chrome Web Store release is also planned. For now, GitHub remains the home of the project.
+[NTPure.app](https://ntpure.app/) is live. GitHub remains the home of the project source code, extension downloads and issue reporting. A Chrome Web Store release is planned.
 
 ## Licence
 
