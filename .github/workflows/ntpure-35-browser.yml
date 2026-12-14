@@ -18,6 +18,8 @@ jobs:
         run: |
           cat browser-check/storage-part-*.b64 | base64 -d > candidate.zip
           unzip -q candidate.zip
+          echo "3f7ab6f2a9a0bd6fb6e063d0e75e55970e23908ea4c51cf39e06215e0ddcfa93  browser-check/test7.zip" | sha256sum -c -
+          unzip -q browser-check/test7.zip -d ext-test7
       - name: Run Node regression tests
         run: for f in tests/*.test.cjs; do node "$f"; done
       - name: Install Chromium
@@ -31,7 +33,9 @@ jobs:
           node browser-check/storage-benchmark.cjs | tee browser-results/storage-benchmark.json
       - name: Install native consent test tools
         run: sudo apt-get update -qq && sudo apt-get install -y xvfb xdotool imagemagick tesseract-ocr
-      - name: Real consent and automatic in-place upgrade
+      - name: Direct Test 7 to Test 9 with native consent
+        run: NTPURE_FROM=7 xvfb-run -a -s '-screen 0 1280x960x24' node browser-check/automatic-upgrade.cjs
+      - name: Test 8 to Test 9 with native consent
         run: xvfb-run -a -s '-screen 0 1280x960x24' node browser-check/automatic-upgrade.cjs
       - uses: actions/upload-artifact@v4
         if: always()

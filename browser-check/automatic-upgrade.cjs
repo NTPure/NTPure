@@ -4,7 +4,8 @@ const {chromium}=require('playwright');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'ntpure-actual-upgrade-')), dir=path.join(tmp,'extension'),profile=path.join(tmp,'profile');
-const out=path.resolve('browser-results/automatic-upgrade');fs.mkdirSync(out,{recursive:true});
+const from=process.env.NTPURE_FROM||'8';assert(['7','8'].includes(from));
+const out=path.resolve('browser-results/automatic-upgrade-'+from+'-to-9');fs.mkdirSync(out,{recursive:true});
 const report={stages:[]}, note=(stage,data={})=>{report.stages.push({stage,...data});fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));console.log(stage,data);};
 let context;
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
@@ -45,13 +46,13 @@ async function consent(buttonWord,name){
  throw Error('Could not identify native permission dialog button: '+buttonWord);
 }
 (async()=>{
- fs.cpSync('ext-test8',dir,{recursive:true});
+ fs.cpSync('ext-test'+from,dir,{recursive:true});
  context=await chromium.launchPersistentContext(profile,{channel:'chromium',headless:false,ignoreDefaultArgs:['--disable-extensions'],args:['--enable-unsafe-extension-debugging','--window-size=1100,850','--window-position=0,0','--no-first-run']});
  const cdp=await context.browser().newBrowserCDPSession();
  const install=await cdp.send('Extensions.loadUnpacked',{path:dir});
- const id=install.id;assert.equal(id,'alneclhfofpbbhjjkahmemkojoichibj');note('CDP install Test 8',{id});
+ const id=install.id;assert.equal(id,'alneclhfofpbbhjjkahmemkojoichibj');note('CDP install Test '+from,{id});
  const popup=await context.newPage();await popup.goto('chrome-extension://'+id+'/popup.html');await popup.bringToFront();
- let worker=await workerReady(id,'3.5.0.8',false);
+ let worker=await workerReady(id,'3.5.0.'+from,false);
  assert.equal(await worker.evaluate(p=>chrome.permissions.contains(p),permission),false);
  await popup.locator('#smart-enabled').check();await popup.locator('#scroll-enabled').waitFor();
  await popup.waitForFunction(()=>!document.querySelector('#scroll-enabled').disabled);
@@ -60,7 +61,7 @@ async function consent(buttonWord,name){
  await popup.waitForFunction(async()=>document.querySelector('#scroll-enabled').checked&&!document.querySelector('#scroll-enabled').disabled,{},{timeout:15000});
  assert.equal(await worker.evaluate(p=>chrome.permissions.contains(p),permission),true);
  assert.equal((await worker.evaluate(()=>chrome.storage.local.get('resumeScroll'))).resumeScroll,true);
- note('Test 8 optional permission granted through UI');
+ note('Test '+from+' optional permission granted through UI');
  const seed=await worker.evaluate(async()=>{
   await queue;const now=Date.now(),pages={
    'https://example.com/article':{url:'https://example.com/article',title:'Migration article',at:now-10000,position:{x:0,y:321,path:[],sx:0,sy:0}},
@@ -68,6 +69,8 @@ async function consent(buttonWord,name){
   };
   await chrome.storage.local.set({resumePages:pages,quickAccessMode:'recall'});return pages;
  });
+ assert.deepEqual((await worker.evaluate(()=>chrome.storage.local.get('resumePages'))).resumePages,seed);
+ note('Pre-update records verified',{from:'3.5.0.'+from,to:'3.5.0.9'});
  await popup.close();fs.cpSync('ext',dir,{recursive:true,force:true});
  // Updating an extension installed through CDP (not command line) avoids temporary
  // command-line registration being disabled by developer reload.
