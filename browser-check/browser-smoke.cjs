@@ -14,9 +14,11 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
    assert.equal(results.width,'18px');assert.equal(results.stroke,theme==='light'?'rgb(24, 35, 52)':'rgb(242, 242, 242)');assert(results.bottom<=size.height,'details not fully visible: '+JSON.stringify(results));
    await page.screenshot({path:out+'/'+theme+'-'+size.width+'.png'});
    await page.locator('#destination-trigger').click();
-   const choices=await page.locator('#destination-choices').boundingBox();assert(choices.y+choices.height<=size.height,'dropdown clipped: '+JSON.stringify(choices));
+   const choices=await page.locator('#destination-choices').boundingBox();
    await page.screenshot({path:out+'/'+theme+'-'+size.width+'-dropdown.png'});
-   await page.getByText('Custom',{exact:true}).click();
+   fs.writeFileSync(out+'/'+theme+'-'+size.width+'.json',JSON.stringify({results,choices},null,2));
+   assert(choices.y+choices.height<=size.height,'dropdown clipped: '+JSON.stringify(choices));
+   await page.locator('label.destination-choice').filter({hasText:'Custom'}).click();
    await page.locator('#custom-url').fill('https://example.com/');
    await page.locator('#save-destination').click();
    await page.waitForFunction(()=>document.getElementById('status').textContent==='New tab page saved.');
