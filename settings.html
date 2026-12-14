@@ -24,7 +24,7 @@ button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px soli
 .dropdown-shell,.grid-layout-details summary{position:relative;width:100%;border:1px solid var(--line);border-radius:10px;background:var(--field)}
 .dropdown-shell{height:42px}
 .dropdown-shell select{appearance:none;-webkit-appearance:none;width:100%;height:100%;border:0;border-radius:inherit;background:transparent;color:var(--ink);font:inherit;padding:0 46px 0 12px;outline-offset:2px}
-.dropdown-chevron{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;fill:none;stroke:#a2afb8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.dropdown-chevron{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:var(--ntpure-chevron-ink,#f2f2f2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .grid-layout-details{margin:8px 0 14px;border:0;background:transparent}
 .grid-layout-details summary{display:flex;align-items:center;min-height:58px;padding:11px 46px 11px 12px;cursor:pointer;list-style:none}
 .grid-layout-details summary::-webkit-details-marker{display:none}
@@ -75,13 +75,13 @@ body.panel-mode footer{padding-top:5px}
 :root{--ink:#f2f2f2;--muted:#a0a0a0;--panel:#0d0d0d;--field:#171717;--line:#303030;--accent:#dedede}
 html,body{background:#080808}header,section{border-color:#242424}.brand-mark{background:#191919;color:white}
 .grid-choice-button,.secondary,.wallpaper-upload-label{background:#171717;border-color:#303030;color:var(--ink)}
-.grid-choice-button[aria-pressed="true"]{background:#303030;color:white;border-color:#888}.grid-layout-details[open] summary{border-color:#444}.dropdown-chevron{stroke:#aaa}.switch input:checked+span{background:#777}.primary{background:#dedede;color:#111}.switch span{background:#333}
+.grid-choice-button[aria-pressed="true"]{background:#303030;color:white;border-color:#888}.grid-layout-details[open] summary{border-color:#444}.switch input:checked+span{background:#777}.primary{background:#dedede;color:#111}.switch span{background:#333}
 .settings-tabs{display:flex;position:relative;border-bottom:1px solid #292929;margin:0 0 10px;isolation:isolate}.settings-tabs button{flex:1;background:none;border:0;color:#999;padding:12px 4px;font-weight:600;font-size:14px}.settings-tabs button[aria-selected=true]{color:#fff}.settings-tabs:after{content:"";position:absolute;bottom:0;left:0;width:50%;height:2px;background:var(--control-accent,var(--aux-accent,#729aff));transition:transform .2s ease;pointer-events:none}.settings-tabs.general:after{transform:translateX(100%)}
 .settings-pages{touch-action:pan-y;overflow:hidden}.settings-pages input[type=range]{touch-action:auto}.settings-pages>div{display:flow-root}.settings-pages section:last-child{border:0}.page-dots{display:flex;justify-content:center;gap:6px;margin:10px 0 3px}.page-dots i{width:5px;height:5px;border-radius:50%;background:#555}.page-dots i:first-child,.page-dots.general i:last-child{background:#ddd}.page-dots.general i:first-child{background:#555}footer{color:#888}.display-options{padding-top:0!important}.shortcut-management{padding-top:4px!important}.settings-pages .grid-layout-details{margin:5px 0 10px}.settings-pages .appearance-range{margin-bottom:5px}.settings-pages .labels-row{margin-top:8px}.settings-pages .backup button{vertical-align:middle}.settings-pages .backup{display:flow-root}
 @media(prefers-reduced-motion:reduce){.settings-tabs:after{transition:none}}
 /* Blue accents confined to dropdown controls. */
 .dropdown-shell,.grid-layout-details summary{background:#101827;border-color:#34558c}
-.dropdown-chevron{stroke:#729aff}
+
 .grid-layout-details[open] summary{border-color:#34558c}
 .grid-layout-details[open] .grid-inner{border-color:#34558c}
 .icon-choice-details .grid-choice-button{background:#101827;border-color:#294575;color:#f2f2f2}
@@ -150,7 +150,7 @@ html[data-ntpure-menu-theme=light] #page-shortcuts .ntpure-glass-choice:has(#gla
  background:var(--menu-selected);
  border-color:var(--menu-accent);
 }
-</style><link rel="stylesheet" href="menu-appearance.css?v=340"><script src="menu-appearance.js?v=340" defer></script><script>if(new URLSearchParams(location.search).has("panel"))document.addEventListener("DOMContentLoaded",()=>document.body.classList.add("panel-mode"));</script><script src="groups.js?v=340" defer></script><script src="preferences.js?v=340" defer></script><script src="storage-commit.js?v=340" defer></script><script src="popup.js?v=340" defer></script><script src="settings-ui.js?v=340" defer></script><script src="wallpaper.js?v=340" defer></script><script src="themes.js?v=340" defer></script></head><body>
+</style><link rel="stylesheet" href="menu-appearance.css?v=340-chevron1"><script src="menu-appearance.js?v=340" defer></script><script>if(new URLSearchParams(location.search).has("panel"))document.addEventListener("DOMContentLoaded",()=>document.body.classList.add("panel-mode"));</script><script src="groups.js?v=340" defer></script><script src="preferences.js?v=340" defer></script><script src="storage-commit.js?v=340" defer></script><script src="popup.js?v=340" defer></script><script src="settings-ui.js?v=340" defer></script><script src="wallpaper.js?v=340" defer></script><script src="themes.js?v=340" defer></script></head><body>
   
   <header>
     <img src="images/ntpure-logo.svg?v=340" width="32" height="32" alt="NTPure">
