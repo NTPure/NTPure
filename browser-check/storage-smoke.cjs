@@ -4,7 +4,8 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),os=require('node:os');
 const oldExt=path.resolve('ext-test8'),newExt=path.resolve('ext');
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'ntpure-upgrade-')), dir=path.join(temp,'extension'),profile=path.join(temp,'profile');
-const out=path.resolve('browser-results');fs.mkdirSync(out,{recursive:true});
+const normal=process.env.NTPURE_NORMAL_UPGRADE==='1';
+const out=path.resolve(normal?'browser-results/normal-upgrade':'browser-results');fs.mkdirSync(out,{recursive:true});
 let context;
 const launch=async()=>chromium.launchPersistentContext(profile,{channel:'chromium',headless:true,args:['--disable-extensions-except='+dir,'--load-extension='+dir]});
 const getWorker=async c=>c.serviceWorkers()[0]||c.waitForEvent('serviceworker',{timeout:20000});
@@ -53,7 +54,7 @@ async function upgradedWorker(id){
    }catch(e){info.workerError=e.message.slice(0,150);}
   }
   if(JSON.stringify(info)!==previous){note(info);previous=JSON.stringify(info);}
-  if(!reloaded&&Date.now()-started>1200&&tab&&!tab.isClosed()){
+  if(!normal&&!reloaded&&Date.now()-started>1200&&tab&&!tab.isClosed()){
    reloaded=true;
    // Reload through a live extension page, not a possibly stale worker.
    // Losing this page's execution context during reload is normal.
@@ -78,17 +79,27 @@ const fixture='<html lang="en"><head><meta name="viewport" content="width=device
   await chrome.storage.local.set({resumePages:pages,resumeEnabled:true,resumeScroll:false,quickAccessMode:'recall',ntpureDestination:{mode:'app',official:'app'},ntpureToolbarAppearance:{theme:'dark',reduced:false}});
   return {pages,id:chrome.runtime.id};
  });
- assert.equal(seed.id,id);await context.close();context=null;
+ assert.equal(seed.id,id);
+ if(normal){
+  const page=await context.newPage();await page.goto('chrome://extensions/');
+  fs.cpSync(newExt,dir,{recursive:true,force:true});
+  const card=page.locator('extensions-item').filter({hasText:'NTPure'}).first();
+  await card.locator('#dev-reload-button').click({timeout:10000});
+  await page.close();worker=await upgradedWorker(id);
+ }else{
+ await context.close();context=null;
  fs.rmSync(dir,{recursive:true,force:true});fs.cpSync(newExt,dir,{recursive:true});
  // Diagnostic only: invalidate cached worker registration, preserve extension local storage.
  fs.rmSync(path.join(profile,'Default','Service Worker'),{recursive:true,force:true});
  context=await launch();worker=await upgradedWorker(id);
+ }
  const persisted=await worker.evaluate(async()=>{await queue;return chrome.storage.local.get(['resumePages','resumeEnabled','resumeScroll','quickAccessMode']);});
  assert.deepEqual(persisted,{resumePages:seed.pages,resumeEnabled:true,resumeScroll:false,quickAccessMode:'recall'},'Test 8 seed was not carried across the profile restart');
  // Optional website permissions require a real user consent prompt. Do not
  // bypass it in this headless test. Invoke migration on the same persisted
  // synthetic legacy records, then enable the display flag only to inspect UI.
- await worker.evaluate(async()=>{await queue;await globalThis.RecallStore.migrate();await chrome.storage.local.set({resumeScroll:true});});
+ if(normal) await worker.evaluate(async()=>{await queue;await chrome.storage.local.set({resumeScroll:true});});
+ else await worker.evaluate(async()=>{await queue;await globalThis.RecallStore.migrate();await chrome.storage.local.set({resumeScroll:true});});
  // Exercise actual official-host content script and extension dashboard with
  // an isolated, synthetic fixture; no real history or external host required.
  await context.route('https://ntpure.app/**',route=>route.fulfill({status:200,contentType:'text/html',body:fixture}));
@@ -122,6 +133,6 @@ const fixture='<html lang="en"><head><meta name="viewport" content="width=device
  }
  assert.equal(await frame.locator('.resume-position').count(),2,'both positions should be visible');
  await page.screenshot({path:out+'/storage-upgrade.png'});
- fs.writeFileSync(out+'/storage-upgrade.json',JSON.stringify({result:'PASS',id,from:'3.5.0.8',to:'3.5.0.9',persistedSeedVerified:true,productPreserved:true,keys:Object.keys(stored),pinPreserved:true,positionsVisible:true,contentStorageBlocked:true,themeBridgeWorks:true,migrationInvokedInWorker:true,permissionGrantNotTested:true},null,2));
+ fs.writeFileSync(out+'/storage-upgrade.json',JSON.stringify({result:'PASS',id,from:'3.5.0.8',to:'3.5.0.9',persistedSeedVerified:true,productPreserved:true,keys:Object.keys(stored),pinPreserved:true,positionsVisible:true,contentStorageBlocked:true,themeBridgeWorks:true,migrationInvokedInWorker:!normal,permissionGrantNotTested:true},null,2));
  console.log('PASS: actual Chromium profile upgrade, explicit worker migration, old pins/positions, restricted storage, authenticated official bridge.');
 })().catch(e=>{console.error(e);fs.writeFileSync(out+'/storage-upgrade-error.txt',String(e.stack||e));process.exitCode=1;}).finally(async()=>{await context?.close();fs.rmSync(temp,{recursive:true,force:true});});
