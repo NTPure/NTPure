@@ -28,13 +28,17 @@ async function consent(buttonWord,name){
  // The screenshot and OCR text are evidence; no blind keyboard acceptance.
  for(let i=0;i<20;i++){
   capture(name);
-  const tsv=execFileSync('tesseract',[path.join(out,name+'.png'),'stdout','tsv'],{encoding:'utf8',stdio:['ignore','pipe','ignore']});
-  fs.writeFileSync(path.join(out,name+'.tsv'),tsv);
+  const source=path.join(out,name+'.png'), dialog=path.join(out,name+'-dialog.png'), buttons=path.join(out,name+'-buttons.png');
+  // Fixed Xvfb screen; crop the actual dialog and button row for OCR contrast.
+  execFileSync('convert',[source,'-crop','456x222+416+78','+repage','-resize','300%','-colorspace','Gray',dialog]);
+  execFileSync('convert',[source,'-crop','220x60+650+225','+repage','-resize','400%','-colorspace','Gray',buttons]);
+  const all=execFileSync('tesseract',[dialog,'stdout','--psm','6'],{encoding:'utf8',stdio:['ignore','pipe','ignore']});
+  const tsv=execFileSync('tesseract',[buttons,'stdout','--psm','11','tsv'],{encoding:'utf8',stdio:['ignore','pipe','ignore']});
+  fs.writeFileSync(path.join(out,name+'.tsv'),all+'\n'+tsv);
   const lines=tsv.split('\n').map(s=>s.split('\t')).filter(a=>a.length===12&&a[0]==='5');
-  const all=lines.map(a=>a[11]).join(' ');
-  if(/NTPure/i.test(all)&&/read|change|access|data/i.test(all)){
+  if(/NTPure/i.test(all)&&/permissions/i.test(all)&&/read and change/i.test(all)){
    const button=lines.find(a=>buttonWord.test(a[11])&&+a[10]>=30);
-   if(button){const x=+button[6]+Math.floor(+button[8]/2),y=+button[7]+Math.floor(+button[9]/2);note('native permission prompt',{button:button[11],x,y});execFileSync('xdotool',['mousemove',String(x),String(y),'click','1']);return;}
+   if(button){const x=650+Math.round((+button[6]+ +button[8]/2)/4),y=225+Math.round((+button[7]+ +button[9]/2)/4);note('native permission prompt',{button:button[11],x,y});execFileSync('xdotool',['mousemove',String(x),String(y),'click','1']);return;}
   }
   await pause(400);
  }
