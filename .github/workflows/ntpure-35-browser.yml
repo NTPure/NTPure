@@ -1,4 +1,4 @@
-name: NTPure 3.5 browser candidate
+name: NTPure 3.5 storage candidate
 on:
   push:
     branches: [ntpure-35-browser-check]
@@ -8,7 +8,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,7 +16,7 @@ jobs:
           node-version: '22'
       - name: Unpack candidate
         run: |
-          cat browser-check/candidate-part-*.b64 | base64 -d > candidate.zip
+          cat browser-check/storage-part-*.b64 | base64 -d > candidate.zip
           unzip -q candidate.zip
       - name: Run Node regression tests
         run: for f in tests/*.test.cjs; do node "$f"; done
@@ -25,7 +25,10 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium
       - name: Browser smoke test
-        run: node browser-check/browser-smoke.cjs
+        run: |
+          node browser-check/browser-smoke.cjs
+          node browser-check/storage-smoke.cjs
+          node browser-check/storage-benchmark.cjs | tee browser-results/storage-benchmark.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
