@@ -80,6 +80,8 @@ const fixture='<html lang="en"><head><meta name="viewport" content="width=device
  });
  assert.equal(seed.id,id);await context.close();context=null;
  fs.rmSync(dir,{recursive:true,force:true});fs.cpSync(newExt,dir,{recursive:true});
+ // Diagnostic only: invalidate cached worker registration, preserve extension local storage.
+ fs.rmSync(path.join(profile,'Default','Service Worker'),{recursive:true,force:true});
  context=await launch();worker=await upgradedWorker(id);
  const persisted=await worker.evaluate(async()=>{await queue;return chrome.storage.local.get(['resumePages','resumeEnabled','resumeScroll','quickAccessMode']);});
  assert.deepEqual(persisted,{resumePages:seed.pages,resumeEnabled:true,resumeScroll:false,quickAccessMode:'recall'},'Test 8 seed was not carried across the profile restart');
