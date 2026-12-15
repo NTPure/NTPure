@@ -101,7 +101,7 @@ Favicons may be requested from Kiwi, Google or the shortcut website. See the [pr
 
 ## Lightweight by design
 
-NTPure is event-driven, with no continuous background polling. Settings load on demand, and Recall avoids redundant updates from unrelated tab closures. Version 3.5 also optimises local storage by separating reading positions and product details into per-page records, reducing unnecessary storage writes. Earlier testing on a Pixel 7 Pro in BareBrowser observed approximately 45 MB of memory use when the extension's service worker was active; actual usage varies.
+NTPure is event-driven, with no continuous background polling. Settings load on demand, and Recall avoids redundant updates from unrelated tab closures. Version 3.5 also optimises local storage by separating reading positions and product details into per-page records, reducing unnecessary storage writes. Recent testing on a Pixel 7 Pro in BareBrowser observed memory usage below 40 MB with the extension's service worker active; actual usage varies.
 
 ## Project and distribution
 
