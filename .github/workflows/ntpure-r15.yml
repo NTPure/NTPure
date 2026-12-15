@@ -25,9 +25,13 @@ jobs:
           python -m pip install playwright pillow
           python -m playwright install --with-deps chromium
       - name: R15 targeted mobile and tablet interaction checks
-        run: |
-          cp r15-targeted.py tests/targeted.py
-          python -u tests/targeted.py
+        run: python -u tests/targeted.py
+      - name: R14 core regression checks
+        if: always()
+        run: python -u tests/browser.py
+      - name: Additional regression and R14 to R15 persistent profile upgrade
+        if: always()
+        run: python -u tests/extra_recheck.py
       - name: Save rendered screenshots
         if: always()
         uses: actions/upload-artifact@v4
