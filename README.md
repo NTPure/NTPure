@@ -10,7 +10,7 @@ No extra search bar or unnecessary widgets. Just your shortcuts and the features
 
 **[Open NTPure.app](https://ntpure.app/)** — the official home of NTPure.
 
-Version 3.5 is available for both the web app and extension. The [original GitHub Pages address](https://slim5hady68.github.io/NTPure/) remains supported.
+Version 3.5 is available for both the web app and extension. The [original GitHub Pages address](https://slim5hady68.github.io/NTPure/) remains supported for existing users but may be retired in a future release. New users are encouraged to use NTPure.app.
 
 ## Make it yours
 
@@ -46,7 +46,7 @@ Version 3.5 is available for both the web app and extension. The [original GitHu
 Recall is an optional extension feature for finding an article you were reading, a product you were comparing or a page you closed earlier.
 
 - Remembers up to 200 recent non-home pages for 14 days, with related pages grouped by website and the most recent shown first.
-- Pin important pages indefinitely, save them as shortcuts or remove individual entries. Pins have no timed expiry and remain until unpinned, removed, excluded for privacy or Recall data is cleared.
+- Pin important pages indefinitely, save them as shortcuts or remove individual entries or clear unpinned pages from a website group without affecting browser history. Pins have no timed expiry and remain until unpinned, removed, excluded for privacy or Recall data is cleared.
 - Cleaner titles and descriptions help distinguish pages; common tracking-only URL duplicates are consolidated.
 - Return to an existing matching tab or reopen a closed page.
 - Optional reading-position memory saves your place and can identify selected product colours and sizes on supported websites.
