@@ -25,7 +25,9 @@ jobs:
           python -m pip install playwright pillow
           python -m playwright install --with-deps chromium
       - name: Run real browser interaction and rendering checks
-        run: python -u tests/browser.py
+        run: |
+          python -u tests/browser.py
+          python -u tests/extra.py
       - name: Save rendered screenshots
         if: always()
         uses: actions/upload-artifact@v4
