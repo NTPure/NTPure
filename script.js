@@ -102,7 +102,6 @@ function closeIconSourcePicker() {
 }
 iconSourceTrigger.addEventListener("click",()=>{
   const open=iconSourceMenu.hidden;
-  if(open)shortcutGroupPicker.close();
   iconSourceMenu.hidden=!open;
   iconSourceTrigger.setAttribute("aria-expanded",String(open));
 });
@@ -224,54 +223,32 @@ function normaliseUrl(value) {
   return url.href;
 }
 
+// One delegated picker per group field; native select is state only, never interactive.
+const groupPickers = new Map();
+for (const id of ["shortcut-group", "folder-group"]) {
+  const select=document.getElementById(id), picker=document.createElement("div");
+  picker.className="icon-source-picker";
+  const trigger=document.createElement("button"), menu=document.createElement("div");
+  trigger.type="button";trigger.className="ntp-picker-trigger";trigger.id=id+"-trigger";
+  trigger.setAttribute("aria-haspopup","listbox");trigger.setAttribute("aria-expanded","false");
+  menu.className="ntp-picker-menu";menu.id=id+"-menu";menu.hidden=true;menu.setAttribute("role","listbox");
+  trigger.setAttribute("aria-controls",menu.id);
+  select.parentElement.querySelector("label").htmlFor=trigger.id;
+  picker.append(trigger,menu);select.after(picker);
+  const close=()=>{const wasOpen=!menu.hidden;menu.hidden=true;trigger.setAttribute("aria-expanded","false");return wasOpen;};
+  const sync=()=>{close();trigger.textContent=select.selectedOptions[0]?.textContent||"General";trigger.setAttribute("aria-label","Shortcut group: "+trigger.textContent);
+    menu.replaceChildren(...Array.from(select.options,option=>{const b=document.createElement("button");b.type="button";b.dataset.value=option.value;b.textContent=option.textContent;b.setAttribute("role","option");b.setAttribute("aria-selected",String(option.selected));return b;}));};
+  trigger.onclick=()=>{const open=menu.hidden;menu.hidden=!open;trigger.setAttribute("aria-expanded",String(open));};
+  menu.onclick=event=>{const b=event.target.closest("button[data-value]");if(!b)return;select.value=b.dataset.value;sync();select.dispatchEvent(new Event("change",{bubbles:true}));trigger.focus();};
+  groupPickers.set(id,{picker,trigger,close,sync});
+}
+document.addEventListener("pointerdown",event=>{for(const p of groupPickers.values())if(!p.picker.contains(event.target))p.close();});
+function closeGroupPicker(id){const p=groupPickers.get(id);if(p.close()){p.trigger.focus();return true;}return false;}
 function fillGroupSelect(select, site, fallback="general") {
   select.replaceChildren(...NTPureGroups.list(preferences.groups).map(g=>new Option(g.name,g.id)));
   select.value=site ? NTPureGroups.groupOf(site,preferences.groups) : fallback;
-  if(select===shortcutGroup)shortcutGroupPicker.build();else if(select===folderGroupSelect)folderGroupPicker.build();
+  groupPickers.get(select.id).sync();
 }
-// Group pickers: same trigger/menu pattern as the icon picker. The hidden native select stays the source of truth.
-function createGroupPicker(select, trigger, menu, picker) {
-  function sync() {
-    const text=select.selectedOptions[0]?.textContent||"General";
-    let label=trigger.firstElementChild;
-    if(!label){label=document.createElement("span");trigger.append(label);}
-    if(label.textContent!==text)label.textContent=text;
-    trigger.setAttribute("aria-label","Shortcut group: "+text);
-    for(const button of menu.children)button.setAttribute("aria-selected",String(button.dataset.value===select.value));
-  }
-  function close() {
-    menu.hidden=true;
-    trigger.setAttribute("aria-expanded","false");
-  }
-  function build() {
-    menu.replaceChildren(...Array.from(select.options,option=>{
-      const button=document.createElement("button");
-      button.type="button";button.setAttribute("role","option");button.dataset.value=option.value;button.textContent=option.textContent;
-      return button;
-    }));
-    close();sync();
-  }
-  trigger.addEventListener("click",()=>{
-    const open=menu.hidden;
-    menu.hidden=!open;
-    trigger.setAttribute("aria-expanded",String(open));
-    if(open&&select===shortcutGroup)closeIconSourcePicker();
-  });
-  // One delegated listener; rebuilt buttons need no new listeners.
-  menu.addEventListener("click",event=>{
-    const button=event.target.closest("button");
-    if(!button)return;
-    select.value=button.dataset.value;
-    sync();close();trigger.focus();
-    select.dispatchEvent(new Event("change",{bubbles:true}));
-  });
-  document.addEventListener("pointerdown",event=>{if(!picker.contains(event.target))close();});
-  return {build,close,menu,trigger};
-}
-const shortcutGroup=document.getElementById("shortcut-group");
-const shortcutGroupPicker=createGroupPicker(shortcutGroup,document.getElementById("shortcut-group-trigger"),document.getElementById("shortcut-group-menu"),document.getElementById("shortcut-group-picker"));
-const folderGroupSelect=document.getElementById("folder-group");
-const folderGroupPicker=createGroupPicker(folderGroupSelect,document.getElementById("folder-group-trigger"),document.getElementById("folder-group-menu"),document.getElementById("folder-group-picker"));
 let pendingGroup="general";
 function openGroupedItem(absolute, group="general") {
   activePage=Math.floor(absolute/18);
@@ -310,7 +287,8 @@ function openModal(index = null) {
   modal.hidden = false;
 
   enterNtpLayer(modal,document.getElementById('close-modal'),()=>{
-    if(!shortcutGroupPicker.menu.hidden){shortcutGroupPicker.close();shortcutGroupPicker.trigger.focus();}else if(!iconSourceMenu.hidden){closeIconSourcePicker();iconSourceTrigger.focus();}else closeModal();
+    if(closeGroupPicker("shortcut-group"))return;
+    if(!iconSourceMenu.hidden){closeIconSourcePicker();iconSourceTrigger.focus();}else closeModal();
   });
   if(site || index===null) setTimeout(() => {if(!modal.hidden)nameInput.focus();}, 50);
 }
@@ -327,6 +305,7 @@ document.getElementById('type-folder').onclick=()=>selectAddType(true);
 document.getElementById('folder-create-cancel').onclick=()=>closeModal();
 function closeModal() {
   if(modal.hidden)return;
+  groupPickers.get("shortcut-group").close();
   iconUploadRevision++;iconTokens.delete(iconPreview);iconPreview.onerror=null;iconPreview.removeAttribute("src");
   document.getElementById('folder-create-form').reset();
   selectAddType(false);
@@ -1176,7 +1155,7 @@ function initFolders(){
   for(const cancel of folderDragCleanups)cancel();
   folderDragCleanups.clear();$('folder-items').replaceChildren();$('folder-pick').replaceChildren();
  }
- function closeFolder(){if(!overlay.hidden){overlay.hidden=true;clearFolderRows();index=-1;leaveNtpLayer(overlay);}}
+ function closeFolder(){groupPickers.get("folder-group").close();if(!overlay.hidden){overlay.hidden=true;clearFolderRows();index=-1;leaveNtpLayer(overlay);}}
  window.closeNtpFolder=closeFolder;
  function commit(){try{saveSites();render();return true;}catch(e){$('folder-status').textContent='Changes could not be saved. Storage may be full.';const conflict=e?.message?.startsWith('Shortcuts changed');loadSites();render();if(conflict){closeFolder();ntpNotice(e.message);}return false;}}
  function inFolderGroup(item,f){
@@ -1219,7 +1198,7 @@ function initFolders(){
    b.addEventListener('pointerup',e=>finish(e,false));for(const type of ['pointercancel','lostpointercapture'])b.addEventListener(type,e=>finish(e,true));b.addEventListener('contextmenu',e=>e.preventDefault());
  }
  function refresh(){if(overlay.hidden)return;const f=current();if(!f||f.type!=='folder'){closeFolder();return;} $('folder-title').textContent=f.name;$('folder-name').value=f.name;$('folder-group-wrap').hidden=preferences.layoutStyle!=='grouped';fillGroupSelect($('folder-group'),f);$('folder-tools').hidden=!managing;$('folder-edit').hidden=managing;$('folder-delete').textContent=f.items.length?'Dissolve folder':'Remove empty folder';clearFolderRows();const list=$('folder-items');f.items.forEach((item,j)=>{const row=document.createElement('div');row.className='folder-item';const b=document.createElement('button');b.type='button';b.append(makeIcon(item),document.createTextNode(item.name));b.onclick=()=>{if(!b.dataset.suppress)location.assign(item.url);};bindFolderDrag(b,row,j);row.append(b);if(managing){const out=document.createElement('button');out.textContent='Move out';out.onclick=()=>{if(f.items.length===1){dissolveFolder();return;}const dest=freeSlots()[0]??-1;if(dest<0){$('folder-status').textContent='Make an empty grid slot first.';return;}sites[dest]=inFolderGroup(f.items.splice(j,1)[0],f);collapseFolder(f);commit();refresh();};row.append(out);const del=document.createElement('button');del.textContent='Remove';del.onclick=()=>{if(confirm('Remove '+item.name+'?')){f.items.splice(j,1);collapseFolder(f);commit();refresh();}};row.append(del);}list.append(row);});const pick=$('folder-pick');pick.replaceChildren();sites.forEach((x,k)=>{if(x&&x.type!=='folder'){const o=document.createElement('option');o.value=k;o.textContent=x.name;pick.append(o);}});$('folder-move').disabled=!pick.options.length||f.items.length>=24;$('folder-add').disabled=f.items.length>=24;}
- window.openFolder=(i,edit)=>{index=i;managing=edit;overlay.hidden=false;enterNtpLayer(overlay,$('folder-close'),()=>{if(!folderGroupPicker.menu.hidden){folderGroupPicker.close();folderGroupPicker.trigger.focus();}else closeFolder();});$('folder-status').textContent='';$('folder-new-name').value='';$('folder-new-url').value='';refresh();};
+ window.openFolder=(i,edit)=>{index=i;managing=edit;overlay.hidden=false;enterNtpLayer(overlay,$('folder-close'),()=>{if(!closeGroupPicker('folder-group'))closeFolder();});$('folder-status').textContent='';$('folder-new-name').value='';$('folder-new-url').value='';refresh();};
  $('folder-create-form').onsubmit=e=>{e.preventDefault();const i=editingIndex,name=$('new-folder-name').value.trim();if(i===null||sites[i])return;if(!name){$('folder-create-error').textContent='Enter a folder name.';return;}sites[i]={type:'folder',name,items:[],...NTPureGroups.id({groupId:preferences.layoutStyle==='grouped'?pendingGroup:null})};if(commit()){closeModal();window.openFolder(i,false);}else $('folder-create-error').textContent='Unable to save folder.';};
  $('folder-close').onclick=closeFolder;overlay.onclick=e=>{if(e.target===overlay)closeFolder();};$('folder-edit').onclick=()=>{managing=true;refresh();};
  $('folder-group').onchange=()=>{const f=current();if(!f)return;delete f.groupId;Object.assign(f,NTPureGroups.id({groupId:$('folder-group').value}));commit();refresh();};

@@ -399,11 +399,11 @@ body.shortcut-edit-mode #edit-mode-bar {
 /* Compact in-app icon dropdown, matching the settings panel. */
 .icon-source-native {position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;}
 .icon-source-picker {position:relative;margin:5px 0 12px;}
-:is(#icon-source-trigger,#shortcut-group-trigger,#folder-group-trigger) {font-size:13px!important;width:100%;min-height:38px;display:flex;align-items:center;justify-content:space-between;text-align:left;background:#151c22;color:#e9f3f8;border:1px solid #2b3a43;border-radius:10px;padding:0 12px;font:inherit;}
-:is(#icon-source-menu,#shortcut-group-menu,#folder-group-menu) {position:absolute;z-index:100;top:calc(100% + 4px);left:0;right:0;padding:4px;background:#10161b;border:1px solid #33434d;border-radius:10px;box-shadow:0 10px 25px #000b;}
-:is(#icon-source-menu,#shortcut-group-menu,#folder-group-menu)[hidden] {display:none!important;}
-:is(#icon-source-menu,#shortcut-group-menu,#folder-group-menu) button {display:block;width:100%;min-height:36px;text-align:left;padding:0 10px;border:0;border-radius:7px;background:transparent;color:#e9f3f8;font-size:13px;font-weight:400;}
-:is(#icon-source-menu,#shortcut-group-menu,#folder-group-menu) button[aria-selected="true"] {background:#10313b;color:#b9f2ff;}
+.ntp-picker-trigger {font-size:13px!important;width:100%;min-height:38px;display:flex;align-items:center;justify-content:space-between;text-align:left;background:#151c22;color:#e9f3f8;border:1px solid #2b3a43;border-radius:10px;padding:0 12px;font:inherit;}
+.ntp-picker-menu {position:absolute;z-index:100;top:calc(100% + 4px);left:0;right:0;padding:4px;background:#10161b;border:1px solid #33434d;border-radius:10px;box-shadow:0 10px 25px #000b;}
+.ntp-picker-menu[hidden] {display:none!important;}
+.ntp-picker-menu button {display:block;width:100%;min-height:36px;text-align:left;padding:0 10px;border:0;border-radius:7px;background:transparent;color:#e9f3f8;font-size:13px;font-weight:400;}
+.ntp-picker-menu button[aria-selected="true"] {background:#10313b;color:#b9f2ff;}
 
 /* Use a real image element instead of a long CSS data URL for Android compatibility. */
 #wallpaper-layer {overflow:hidden;}
@@ -477,7 +477,7 @@ main{touch-action:pan-y}
 .shortcuts[data-icon-style="adaptive"] .slot:not(.empty) .icon.adaptive-tile > img.tile-inset,.icon.adaptive-tile > img.tile-inset {width:82%;height:82%;}
 #refresh-icon {font-size:12px;padding:5px 8px;background:#25262b;color:#eee;border:1px solid #555;border-radius:6px;}
 
-:is(#icon-source-menu,#shortcut-group-menu,#folder-group-menu) button[hidden]{display:none!important;}
+.ntp-picker-menu button[hidden]{display:none!important;}
 
 .icon.adaptive-tile.dark-tile::after {content:"";position:absolute;inset:0;border:1px solid #fff;border-radius:inherit;pointer-events:none;box-sizing:border-box;z-index:1;}
 /* Neutral AMOLED sheet chrome. */
@@ -581,6 +581,11 @@ html:has(body.grouped-layout){overscroll-behavior-y:contain;}
 /* Quiet feedback for a rare cold opening; no extra animation or layout. */
 #open-settings[aria-busy=true] svg{opacity:.65}
 @media(prefers-reduced-motion:reduce){#settings-sheet{transition:none!important}}
-#shortcut-group-trigger>span,#folder-group-trigger>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#shortcut-group-trigger,#folder-group-trigger{gap:8px}
-#shortcut-group-menu,#folder-group-menu{max-height:min(40vh,240px);overflow-y:auto;overscroll-behavior:contain}
+
+/* Group spacing follows the same vertical spacing preference as the grid. */
+.grouped-layout .shortcuts{gap:calc(4px + var(--gap-y,18px)/2)}
+.grouped-layout .shortcut-group{padding-top:4px}
+.grouped-layout .shortcut-group h2{margin-bottom:4px}
+.grouped-layout .slot,.grouped-layout .shortcuts.hide-labels .slot{min-height:0;gap:4px}
+#shortcut-group[hidden],#folder-group[hidden]{display:none!important}
+.ntp-picker-menu{max-height: min(240px,35dvh);overflow-y:auto;overscroll-behavior:contain}

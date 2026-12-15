@@ -7,12 +7,12 @@ html[data-ntpure-menu-theme=light]{--ntpure-chevron-ink:#182334;--ntpure-chevron
  width:18px;height:18px;fill:none;stroke:var(--ntpure-chevron-ink)!important;
  stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
 }
-:is(#modal,#folder-overlay) :is(#icon-source-trigger,#shortcut-group-trigger,#folder-group-trigger)::after{
+.modal-overlay .ntp-picker-trigger::after{
  content:"";width:18px;height:18px;flex:0 0 18px;margin:0;
  border:0;background:var(--ntpure-chevron-image) center/18px 18px no-repeat;
  transform:none;pointer-events:none;
 }
-:is(#modal,#folder-overlay) :is(#icon-source-trigger,#shortcut-group-trigger,#folder-group-trigger)[aria-expanded=true]::after{transform:rotate(180deg)}
+.modal-overlay .ntp-picker-trigger[aria-expanded=true]::after{transform:rotate(180deg)}
 :is(#shortcut-group,#folder-group,#folder-pick){
  appearance:none;-webkit-appearance:none;padding-right:40px!important;
  background-image:var(--ntpure-chevron-image)!important;
