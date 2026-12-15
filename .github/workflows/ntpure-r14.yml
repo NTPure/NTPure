@@ -27,7 +27,7 @@ jobs:
       - name: Run real browser interaction and rendering checks
         run: |
           python -u tests/browser.py
-          python -u tests/extra.py
+          python -u tests/extra-recheck.py
       - name: Save rendered screenshots
         if: always()
         uses: actions/upload-artifact@v4
