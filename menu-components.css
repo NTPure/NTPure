@@ -7,13 +7,53 @@ html[data-ntpure-menu-theme=light]{--ntpure-chevron-ink:#182334;--ntpure-chevron
  width:18px;height:18px;fill:none;stroke:var(--ntpure-chevron-ink)!important;
  stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
 }
-.modal-overlay .ntp-picker-trigger::after{
+/* One editor picker component, shared across the hosted and extension styles.
+   Keep the legacy icon IDs in these selectors for older hosted pages. */
+.modal-overlay .icon-source-picker{position:relative;margin:5px 0 12px}
+#icon-source[hidden],#shortcut-group,#folder-group{display:none!important}
+.modal-overlay .icon-source-picker>:is(#icon-source-trigger,.ntp-picker-trigger){
+ appearance:none;-webkit-appearance:none;box-sizing:border-box;width:100%;min-height:38px;
+ display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;
+ background:#101827;color:#f2f2f2;border:1px solid #34558c;border-radius:10px;
+ padding:0 12px;font:400 13px system-ui,sans-serif;cursor:pointer;
+}
+.modal-overlay .icon-source-picker>:is(#icon-source-trigger,.ntp-picker-trigger)::after{
  content:"";width:18px;height:18px;flex:0 0 18px;margin:0;
  border:0;background:var(--ntpure-chevron-image) center/18px 18px no-repeat;
  transform:none;pointer-events:none;
 }
-.modal-overlay .ntp-picker-trigger[aria-expanded=true]::after{transform:rotate(180deg)}
-:is(#shortcut-group,#folder-group,#folder-pick){
+.modal-overlay .icon-source-picker>:is(#icon-source-trigger,.ntp-picker-trigger)[aria-expanded=true]::after{transform:rotate(180deg)}
+.modal-overlay .icon-source-picker>:is(#icon-source-menu,.ntp-picker-menu){
+ position:absolute;z-index:100;top:calc(100% + 4px);left:0;right:0;padding:4px;
+ background:#101827;border:1px solid #34558c;border-radius:10px;box-shadow:0 10px 25px #000b;
+ max-height:min(250px,35vh);overflow:auto;overscroll-behavior:contain;
+}
+.modal-overlay .icon-source-picker>:is(#icon-source-menu,.ntp-picker-menu)[hidden],
+.modal-overlay .icon-source-picker button[hidden]{display:none!important}
+.modal-overlay .icon-source-picker>:is(#icon-source-menu,.ntp-picker-menu)>button{
+ appearance:none;box-sizing:border-box;display:block;width:100%;min-height:36px;text-align:left;
+ padding:6px 10px;border:1px solid transparent;border-radius:7px;background:transparent;
+ color:#f2f2f2;font:400 13px system-ui,sans-serif;overflow-wrap:anywhere;cursor:pointer;
+}
+.modal-overlay .icon-source-picker>:is(#icon-source-menu,.ntp-picker-menu)>button[aria-selected=true]{background:#1b2b49;border-color:#729aff;color:#fff}
+/* Keep the selected option distinct in light mode; these rules own the picker
+   palette rather than letting generic editor button overrides flatten it. */
+html[data-ntpure-menu-theme=light] .modal-overlay .icon-source-picker>:is(#icon-source-trigger,.ntp-picker-trigger),
+html[data-ntpure-menu-theme=light] .modal-overlay .icon-source-picker>:is(#icon-source-menu,.ntp-picker-menu){
+ background:var(--menu-field,#fff);color:var(--menu-ink,#182334);border-color:var(--menu-line,#8499b5);
+}
+html[data-ntpure-menu-theme=light] .modal-overlay .icon-source-picker>:is(#icon-source-menu,.ntp-picker-menu)>button{
+ color:var(--menu-ink,#182334);background:transparent;border-color:transparent;
+}
+html[data-ntpure-menu-theme=light] .modal-overlay .icon-source-picker>:is(#icon-source-menu,.ntp-picker-menu)>button[aria-selected=true]{
+ background:var(--menu-selected,#cedff8);border-color:var(--menu-accent,#2758a8);
+}
+.modal-overlay .icon-source-picker button:focus-visible{outline:2px solid #729aff;outline-offset:-2px}
+@media(min-width:700px) and (min-height:500px){
+ .modal-overlay .icon-source-picker>:is(#icon-source-trigger,.ntp-picker-trigger){height:52px;font-size:15px}
+ .modal-overlay .icon-source-picker>:is(#icon-source-menu,.ntp-picker-menu)>button{min-height:44px;font-size:15px}
+}
+#folder-pick{
  appearance:none;-webkit-appearance:none;padding-right:40px!important;
  background-image:var(--ntpure-chevron-image)!important;
  background-repeat:no-repeat!important;background-position:right 12px center!important;
