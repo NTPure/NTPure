@@ -1,4 +1,4 @@
-name: NTPure 3.5 R14 isolated Chromium checks
+name: NTPure 3.5 R15 isolated Chromium checks
 on:
   push:
     branches: [ntpure-35-r14-browser-check]
@@ -24,14 +24,18 @@ jobs:
         run: |
           python -m pip install playwright pillow
           python -m playwright install --with-deps chromium
-      - name: Run real browser interaction and rendering checks
-        run: |
-          python -u tests/browser.py
-          python -u tests/extra-recheck.py
+      - name: R15 targeted mobile and tablet interaction checks
+        run: python -u tests/targeted.py
+      - name: R14 core regression checks
+        if: always()
+        run: python -u tests/browser.py
+      - name: Additional regression and R14 to R15 persistent profile upgrade
+        if: always()
+        run: python -u tests/extra_recheck.py
       - name: Save rendered screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: r14-chromium-screenshots
+          name: r15-chromium-screenshots
           path: screenshots/
           if-no-files-found: warn
