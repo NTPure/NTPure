@@ -8,7 +8,7 @@
  .modal-overlay .modal-header h2{font-size:23px!important}
  .modal-overlay .close-button{width:44px;height:44px}
  .modal-overlay .modal label{font-size:15px}
- .modal-overlay .modal input:not([type=checkbox]),.modal-overlay .modal select,.modal-overlay #icon-source-trigger{font-size:17px;height:52px}
+ .modal-overlay .modal input:not([type=checkbox]),.modal-overlay .modal select,.modal-overlay :is(#icon-source-trigger,#shortcut-group-trigger,#folder-group-trigger){font-size:17px;height:52px}
  .modal-overlay .modal-actions button{min-height:48px;font-size:16px}
  .modal-overlay #folder-tools button,.modal-overlay #folder-edit{min-height:44px;font-size:16px}
  .wall-adjust-tools{max-width:760px;margin-inline:auto;font-size:17px}
@@ -63,7 +63,7 @@ html[data-ntpure-menu-theme=light][data-ntpure-settings] .page-dots i{background
 html[data-ntpure-menu-theme=light][data-ntpure-settings] .page-dots i.active{background:var(--menu-accent)}
 html[data-ntpure-menu-theme=light] .modal-overlay .modal,html[data-ntpure-menu-theme=light] .wall-adjust-tools{background:var(--menu-panel)!important;color:var(--menu-ink)!important;border-color:var(--menu-line)!important;color-scheme:light}
 html[data-ntpure-menu-theme=light] .modal-overlay :is(label,small,.close-button),html[data-ntpure-menu-theme=light] .wall-adjust-tools :is(label,p,output){color:var(--menu-muted)!important}
-html[data-ntpure-menu-theme=light] .modal-overlay :is(input:not([type=checkbox]),select,button,#icon-source-menu),html[data-ntpure-menu-theme=light] .wall-adjust-tools button{background:var(--menu-field)!important;border-color:var(--menu-line)!important;color:var(--menu-ink)!important}
+html[data-ntpure-menu-theme=light] .modal-overlay :is(input:not([type=checkbox]),select,button,:is(#icon-source-menu,#shortcut-group-menu,#folder-group-menu)),html[data-ntpure-menu-theme=light] .wall-adjust-tools button{background:var(--menu-field)!important;border-color:var(--menu-line)!important;color:var(--menu-ink)!important}
 html[data-ntpure-menu-theme=light] .modal-overlay :is(.save-button,[aria-pressed=true],[aria-selected=true]),html[data-ntpure-menu-theme=light] #wall-save{background:var(--menu-selected)!important;border-color:var(--menu-accent)!important}
 html[data-ntpure-menu-theme=light] .modal-overlay :is(.remove-button,#folder-delete){color:#a00019!important}
 html[data-ntpure-menu-theme=light] .modal-overlay input::placeholder{color:var(--menu-muted)!important}
@@ -83,14 +83,14 @@ html[data-ntpure-menu-theme=light][data-ntpure-settings] #ntpure-optional-featur
 /* Optional interface simplification; shortcut artwork and wallpaper are untouched. */
 .reduce-effects-row{margin-top:12px;gap:12px}
 html[data-ntpure-reduce-effects=true] .modal-overlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html[data-ntpure-reduce-effects=true] :is(.modal-overlay .modal,#settings-sheet,.ntpure-quick-menu,.ntpure-recall-sheet,#icon-source-menu,.wall-adjust-tools){box-shadow:none!important}
+html[data-ntpure-reduce-effects=true] :is(.modal-overlay .modal,#settings-sheet,.ntpure-quick-menu,.ntpure-recall-sheet,:is(#icon-source-menu,#shortcut-group-menu,#folder-group-menu),.wall-adjust-tools){box-shadow:none!important}
 
 /* Reduced effects: opaque backdrops, flat controls and immediate CSS menu motion.
    Keep shortcut artwork, drag feedback and wallpaper adjustment independent. */
 html[data-ntpure-reduce-effects=true]{--reduced-backdrop:#080808;--reduced-line:#34558c;--reduced-field:#101827;--reduced-selected:#1b2b49;--reduced-accent:#729aff}
 html[data-ntpure-reduce-effects=true][data-ntpure-menu-theme=light]{--reduced-backdrop:#e4e8ed;--reduced-line:var(--menu-line);--reduced-field:var(--menu-field);--reduced-selected:var(--menu-selected);--reduced-accent:var(--menu-accent)}
 html[data-ntpure-reduce-effects=true] :is(.sheet-backdrop,.modal-overlay:not(.folder-drag-out),[data-ntpure-recall-open],[data-ntpure-quick-open]){background:var(--reduced-backdrop)!important}
-html[data-ntpure-reduce-effects=true] :is(#settings-sheet,.ntpure-recall-sheet,.ntpure-quick-menu,.modal-overlay .modal,.wall-adjust-tools,#icon-source-menu){border-color:var(--reduced-line)!important;box-shadow:none!important}
+html[data-ntpure-reduce-effects=true] :is(#settings-sheet,.ntpure-recall-sheet,.ntpure-quick-menu,.modal-overlay .modal,.wall-adjust-tools,:is(#icon-source-menu,#shortcut-group-menu,#folder-group-menu)){border-color:var(--reduced-line)!important;box-shadow:none!important}
 html[data-ntpure-reduce-effects=true] :is(#settings-sheet,.ntpure-recall-sheet,.ntpure-quick-menu,.modal-overlay,.modal-overlay .modal,.wall-adjust-tools){transition:none!important;animation:none!important}
 html[data-ntpure-reduce-effects=true][data-ntpure-settings] :is(.settings-tabs,.settings-tabs button,.switch span,.grid-choice-button,.primary,.secondary,.dropdown-chevron){transition:none!important;animation:none!important}
 html[data-ntpure-reduce-effects=true][data-ntpure-settings] :is(.primary,.secondary,.grid-choice-button,.wallpaper-upload-label,.dropdown-shell,.grid-layout-details summary){background:var(--reduced-field)!important;border-color:var(--reduced-line)!important;box-shadow:none!important}
@@ -128,8 +128,8 @@ html[data-ntpure-reduce-effects=true] .wall-adjust-tools{background:var(--aux-pa
 
 /* Reduced effects retain the normal theme palette and remove rendering effects only. */
 html[data-ntpure-reduce-effects=true][data-ntpure-settings] :is(.grid-layout-details summary,.dropdown-shell){background:var(--reduced-field)!important}
-html[data-ntpure-reduce-effects=true] :is(.sheet-backdrop,.ntpure-quick-menu,.ntpure-recall-sheet,.wall-adjust-tools,#icon-source-menu){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html[data-ntpure-reduce-effects=true] :is(.modal-overlay .modal,.wall-adjust-tools,.ntpure-quick-menu,.ntpure-recall-sheet,#icon-source-menu) :is(button,input,select){box-shadow:none!important;transition:none!important;animation:none!important}
+html[data-ntpure-reduce-effects=true] :is(.sheet-backdrop,.ntpure-quick-menu,.ntpure-recall-sheet,.wall-adjust-tools,:is(#icon-source-menu,#shortcut-group-menu,#folder-group-menu)){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-ntpure-reduce-effects=true] :is(.modal-overlay .modal,.wall-adjust-tools,.ntpure-quick-menu,.ntpure-recall-sheet,:is(#icon-source-menu,#shortcut-group-menu,#folder-group-menu)) :is(button,input,select){box-shadow:none!important;transition:none!important;animation:none!important}
 
 /* Keep static control accents consistent in both effects modes. */
 html[data-ntpure-settings]{--control-accent:#729aff;--control-switch:#345eaa}
