@@ -95,7 +95,7 @@ A custom new tab URL receives no NTPure-specific settings integration. The exten
 
 Export a JSON backup from **Settings → Shortcuts** to keep your shortcuts, folders, layouts, images, preferences and saved themes safe. Restoring replaces your current configuration, so keep a backup before clearing site data or changing browsers. Backups are limited to 64 MiB; wallpaper images to 50 megapixels and shortcut uploads to 16 megapixels before resizing.
 
-Your settings and Recall data are stored locally, not uploaded to GitHub. Recall is off by default, excludes incognito browsing and skips common sensitive URLs, including login, payment and account verification pages, including common hash-based routes. No filter can identify every private page. Turning off Recall clears its saved data; Recall history and reading positions are not included in website backups.
+Your settings and Recall data are stored locally, not uploaded to GitHub. Recall is off by default. For privacy, Recall is unavailable in Incognito tabs. Pages visited in Incognito are never recorded or saved to Recall. Recall also skips common sensitive URLs, including login, payment and account verification pages, including common hash-based routes. No filter can identify every private page. Turning off Recall clears its saved data; Recall history and reading positions are not included in website backups.
 
 Favicons may be requested from Kiwi, Google or the shortcut website. See the [privacy policy](PRIVACY.md) for permission and data-handling details.
 
@@ -105,7 +105,7 @@ NTPure is event-driven, with no continuous background polling. Settings load on 
 
 ## Project and distribution
 
-[NTPure.app](https://ntpure.app/) is live. GitHub remains the home of the project source code, extension downloads and issue reporting. A Chrome Web Store release is planned.
+[NTPure.app](https://ntpure.app/) is live. GitHub remains the home of the project source code, extension downloads and issue reporting. The NTPure extension has been submitted to the Chrome Web Store and is awaiting Google's approval.
 
 ## Licence
 
