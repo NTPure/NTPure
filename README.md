@@ -75,6 +75,8 @@ For browsers without a suitable new tab URL setting, or to use Recall:
 
 Standard Chrome may restrict direct CRX installation. Most website updates do not require an extension update.
 
+**Chrome Web Store edition:** [Install NTPure from the Chrome Web Store](https://chromewebstore.google.com/detail/ntpure/kalebconapppcieophekdlabfacbjfid). Please note that the Web Store edition has a **different extension ID** from the GitHub CRX edition. They are separate installations: the Web Store edition will not update or replace an existing GitHub installation, and the GitHub edition will not update through the Web Store. They can be installed separately, but extension data is kept separately too. If you switch editions, export your shortcuts and settings backup before removing the old installation. **Recall history and pins are tied to the original extension ID and cannot be transferred automatically.**
+
 **Updating:** Install new extension versions over your existing installation. Fresh installations default to NTPure.app; existing installations retain their selected destination, or the original address if no choice was previously saved. Uninstalling or downgrading may erase Recall data.
 
 **Moving to NTPure.app:** The two official addresses have separate website storage. On the original site, export a backup in **Settings → Shortcuts → Backup & restore**. Select NTPure.app, open a new tab and restore your backup there. Recall history stays with the extension; it does not need to be moved.
@@ -105,7 +107,7 @@ NTPure is event-driven, with no continuous background polling. Settings load on 
 
 ## Project and distribution
 
-[NTPure.app](https://ntpure.app/) is live. GitHub remains the home of the project source code, extension downloads and issue reporting. The NTPure extension has been submitted to the Chrome Web Store and is awaiting Google's approval.
+[NTPure.app](https://ntpure.app/) is live. GitHub remains the home of the project source code, extension downloads and issue reporting. The NTPure extension is now published on the [Chrome Web Store](https://chromewebstore.google.com/detail/ntpure/kalebconapppcieophekdlabfacbjfid).
 
 ## Licence
 
