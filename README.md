@@ -69,7 +69,7 @@ Save and open a new tab. A homepage setting alone will not replace your new tab 
 
 For browsers without a suitable new tab URL setting, or to use Recall:
 
-1. [Download the extension (CRX)](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.5.crx).
+1. [Download the extension (CRX)](https://github.com/NTPure/NTPure/raw/refs/heads/main/extension/NTPure-3.5.crx).
 2. Install it through a browser that supports direct CRX installation, such as BareBrowser on Android.
 3. Disable any other new tab override. Open the NTPure extension menu and choose **New Tab Page URL**: NTPure.app, the original GitHub Pages address, or a custom HTTP(S) URL. Save your choice and open a new tab.
 
@@ -83,7 +83,7 @@ Standard Chrome may restrict direct CRX installation. Most website updates do no
 
 A custom new tab URL receives no NTPure-specific settings integration. The extension menu still opens the last selected official NTPure site.
 
-[Extension source ZIP](https://github.com/Slim5hady68/NTPure/raw/refs/heads/main/extension/NTPure-3.5-source.zip)
+[Extension source ZIP](https://github.com/NTPure/NTPure/raw/refs/heads/main/extension/NTPure-3.5-source.zip)
 
 ## A few useful tips
 
