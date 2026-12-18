@@ -12,6 +12,15 @@ No extra search bar or unnecessary widgets. Just your shortcuts and the features
 
 Extension 3.5.1 offers two new tab choices, **NTPure.app** (the default) and **Custom URL** (an HTTP or HTTPS address).
 
+> [!WARNING]
+> **Using the old Slim5hady68 address? Back up before updating to 3.5.1.**
+>
+> If the old page is still open, **keep that tab open and don’t refresh it**. On that page, go to **Settings → Shortcuts → Backup & restore** and export a backup now.
+>
+> Version 3.5.1 switches the old built-in address to NTPure.app automatically. Your shortcuts, folders, wallpaper, themes and preferences stay with the old site. You’ll need a backup to bring them across.
+>
+> If the old site shows a 404, use an existing backup if you have one. Otherwise, keep the old site’s browser data in case access is restored.
+
 ## Make it yours
 
 - **Shortcuts:** Choose a grid with 4–6 columns, 1–3 rows and up to five swipeable pages, or organise your websites into labelled groups. Adjust spacing and vertical position, use folders and rearrange shortcuts by dragging them.
