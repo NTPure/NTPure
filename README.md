@@ -12,7 +12,7 @@ No extra search bar or unnecessary widgets. Just your shortcuts and the features
 
 **[NTPure.app](https://ntpure.app/)** — the official home of NTPure.
 
-Current version: **3.5.2**
+Current version: **3.5.3**
 
 > [!WARNING]
 > **Using the old Slim5hady68 address? Back up before updating.**
@@ -23,17 +23,14 @@ Current version: **3.5.2**
 >
 > If the old page is still open, keep that tab open and don't refresh it. Export your backup from **Settings → Shortcuts → Backup & restore** before updating.
 
-## What's new in 3.5.2
+## What's new in 3.5.3
 
-- Improved custom image sizing in Full Tiles and Smoked Crystal.
-- Delayed loading splash screen to reduce unnecessary flashes.
-- Improved light and dark menu consistency, including Incognito mode.
-- Clearer settings confirmations without unnecessary menu movement.
-- Removed redundant menu navigation dots.
-- Compact, themed confirmation when deleting saved themes.
-- Refined long-press shortcut editing to prevent unintended keyboard activation.
-- Improved Recall integration and cached website handling.
-- Improved phone and tablet compatibility.
+- **Unified menus** — General, Shortcuts and Recall now share a consistent menu layout, with swipe navigation between them.
+- **Simplified settings** — Related controls are grouped into expandable sections for a cleaner, more organised experience.
+- **Improved Recall filtering** — Saved shortcut addresses are excluded from new automatic Recall entries, while deeper pages remain eligible and pinned pages are preserved.
+- **Recall backup and restore** — Optionally include all eligible Recall data or pinned pages only, including saved reading positions.
+- **Improved reading-position restoration** — Existing saved positions remain available even when a page subsequently becomes a shortcut.
+- **Performance and stability** — Improved resource management, menu responsiveness and compatibility across phones and tablets.
 
 ## Make it yours
 
@@ -44,25 +41,25 @@ Current version: **3.5.2**
 
 ## Screenshots
 
-These screenshots show an earlier version.
+The first two screenshots show NTPure 3.5.3. The remaining screenshots illustrate features from earlier versions.
+
+<p align="center">
+  <a href="images/readme-353-recall.webp"><img src="images/readme-353-recall.webp" alt="Recall tab in dark mode with saved reading positions" width="48%"></a>
+  <a href="images/readme-353-shortcuts.webp"><img src="images/readme-353-shortcuts.webp" alt="Shortcuts settings and optional Recall backup in light mode" width="48%"></a>
+</p>
+<p align="center"><sub>Recall (dark) · Shortcuts and backup (light)</sub></p>
 
 <p align="center">
   <a href="images/readme-331-recall.webp"><img src="images/readme-331-recall.webp" alt="Recall with the page actions menu open" width="48%"></a>
-  <a href="images/readme-331-general.webp"><img src="images/readme-331-general.webp" alt="General settings in light mode" width="48%"></a>
-</p>
-<p align="center"><sub>NTPure-Recall · General settings (light)</sub></p>
-
-<p align="center">
-  <a href="images/readme-331-standard-grid.webp"><img src="images/readme-331-standard-grid.webp" alt="Standard grid settings in dark mode" width="48%"></a>
   <a href="images/readme-331-grouped-grid.webp"><img src="images/readme-331-grouped-grid.webp" alt="Grouped shortcut settings in light mode" width="48%"></a>
 </p>
-<p align="center"><sub>Standard grid (dark) · Grouped shortcuts (light)</sub></p>
+<p align="center"><sub>Recall page actions · Grouped shortcuts (light)</sub></p>
 
 <p align="center">
   <a href="images/readme-331-editor.webp"><img src="images/readme-331-editor.webp" alt="Shortcut editor" width="48%"></a>
   <a href="images/readme-icon-styles.webp"><img src="images/readme-icon-styles.webp" alt="NTPure's three icon styles" width="48%"></a>
 </p>
-<p align="center"><sub>Shortcut editor · Three icon styles</sub></p>
+<p align="center"><sub>Shortcut editor · Icon styles</sub></p>
 
 ## <img src="images/ntpure-recall-logo.png" alt="" width="28" height="28"> NTPure-Recall
 
@@ -79,7 +76,7 @@ Recall is an optional extension feature for finding an article you were reading,
 - Returns to an existing matching tab or reopens a closed page.
 - Optional reading-position memory and product colour and size recognition on supported websites.
 
-Enable Recall in **Settings → General → Optional features**.
+Enable Recall in **Settings → General → Recall settings**.
 
 Quick Access lets you choose whether the NTPure N opens a compact menu or Recall directly. With Recall disabled, it opens Settings.
 
@@ -113,7 +110,7 @@ The earlier independently signed GitHub extension has a different identity.
 
 Install updates over your existing installation using the same extension identity wherever possible. Uninstalling or switching between different identities may result in the loss of Recall data.
 
-Website backups can transfer shortcuts, folders, wallpapers, themes and preferences between installations. Recall data remains associated with its original extension identity in version 3.5.2.
+Website backups can transfer shortcuts, folders, wallpapers, themes and preferences between installations. Recall does not transfer automatically between extension identities. With compatible versions on both devices, include Recall in a backup before switching and restore it on the destination.
 
 If the original website is unavailable, use an existing backup where possible. Otherwise, retain its browser storage in case access is restored.
 
@@ -138,7 +135,9 @@ Switching between Standard and Grouped layouts preserves your original grid posi
 
 Export a JSON backup from **Settings → Shortcuts → Backup & restore** to keep your shortcuts, folders, layouts, wallpapers, icons, preferences and saved themes safe.
 
-Restoring a backup replaces your current website configuration.
+Restoring a backup replaces your current website configuration. Older configuration-only backups still work.
+
+With Recall enabled in a normal tab, tick **Include Recall** and choose **Pinned pages only** or **All Recall data** to include saved pages and available reading positions. Restored Recall entries merge with eligible existing records. Restore can enable Recall after confirmation. Reading-position permissions must be granted separately. The JSON file is unencrypted and may contain private page titles and addresses. Keep it secure.
 
 - Backups are limited to 64 MiB.
 - Wallpaper images are limited to 50 megapixels and shortcut uploads to 16 megapixels before resizing.
@@ -148,7 +147,8 @@ Restoring a backup replaces your current website configuration.
 - Pages visited in Incognito are never recorded or saved to Recall.
 - Common sensitive URLs, including login, payment and account verification pages, are excluded from Recall. No filter can identify every sensitive page.
 - Turning off Recall clears its saved data.
-- Recall history and reading positions are not included in website backups.
+- Backups exclude Recall by default. The optional Recall section has an 8 MiB limit.
+- While Recall is enabled, the extension stores local fingerprints of eligible shortcut addresses. After the index syncs, exact matches are skipped unless pinned. Redirects and different queries can produce distinct addresses. Earlier unpinned entries expire normally.
 
 Favicons may be requested from Kiwi, Google or the shortcut website.
 
@@ -160,9 +160,7 @@ NTPure is event-driven, with no continuous background polling. Settings load on 
 
 Reading positions and product details are stored separately for each page, reducing unnecessary storage writes.
 
-**Average observed memory footprint: approximately 35 MB.**
-
-Version 3.5.2 · Google Pixel 7 Pro · BareBrowser
+During personal testing of 3.5.3 development builds on a Pixel 7 Pro in BareBrowser, the extension service worker averaged approximately 33 MB. This excludes the new tab page and other browser processes.
 
 Actual memory usage varies by browser, device and configuration.
 
