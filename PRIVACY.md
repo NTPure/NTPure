@@ -26,6 +26,10 @@ GitHub Pages hosts both official addresses and may process normal web request in
 
 While displaying shortcuts or previewing them in the editor (including while entering an address), NTPure can request icons from Kiwi Browser's logo service, Google's favicon service, or directly from the shortcut website. These services may receive the requested domain and ordinary connection information. [Google's privacy policy](https://policies.google.com/privacy) applies to its service. Visiting a shortcut opens an external site subject to its own privacy practices.
 
+## Chrome Web Store Limited Use
+
+NTPure’s use of information received from Google APIs complies with the Chrome Web Store User Data Policy, including the Limited Use requirements.
+
 ## Contact
 
 Questions can be raised through the [NTPure GitHub repository](https://github.com/slim5hady68/NTPure).
