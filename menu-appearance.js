@@ -11,9 +11,8 @@
   root.dataset.ntpureReduceEffects=String(reduced);
   const toggle=document.getElementById('reduce-visual-effects');if(toggle)toggle.checked=reduced;
   for(const b of document.querySelectorAll('[data-menu-theme-choice]'))b.setAttribute('aria-pressed',String(b.dataset.menuThemeChoice===theme));
-  // Only send the display preference to the known Recall settings frame.
-  const frame=document.querySelector('#ntpure-optional-features iframe');
-  if(frame?.contentWindow)frame.contentWindow.postMessage({type:'ntpure-menu-theme',theme,reduced},'chrome-extension://alneclhfofpbbhjjkahmemkojoichibj');
+  // The extension observes these attributes and targets its own frame.
+  // Avoid addressing a different installation's extension ID.
  }
  function mount(){
   const controls=document.getElementById('control-colours');
@@ -21,7 +20,7 @@
    root.dataset.ntpureSettings='true';
    if(!document.getElementById('menu-theme-choice')){
     const row=document.createElement('div');row.id='menu-theme-choice';row.className='menu-theme-choice';
-    row.innerHTML='<div id="menu-theme-label" class="wallpaper-dim-label">Menu appearance</div><div class="grid-choice" role="group" aria-labelledby="menu-theme-label"><button type="button" class="grid-choice-button" data-menu-theme-choice="dark">Dark</button><button type="button" class="grid-choice-button" data-menu-theme-choice="light">Light</button></div>';
+    row.innerHTML='<h2 id="menu-theme-label">Menu appearance</h2><div class="grid-choice" role="group" aria-labelledby="menu-theme-label"><button type="button" class="grid-choice-button" data-menu-theme-choice="dark">Dark</button><button type="button" class="grid-choice-button" data-menu-theme-choice="light">Light</button></div>';
     controls.append(row);
     row.addEventListener('click',event=>{
      const b=event.target.closest('[data-menu-theme-choice]');if(!b)return;

@@ -1,17 +1,5 @@
 'use strict';
 document.addEventListener('DOMContentLoaded', () => {
-  if (!document.body.classList.contains('panel-mode')) return;
-  const report = () => {
-    const height = Math.ceil(document.body.offsetHeight + 6);
-    window.parent.postMessage({type:'ntpam-settings-height',height}, location.origin);
-  };
-  if ('ResizeObserver' in window) new ResizeObserver(report).observe(document.body);
-  window.addEventListener('load', report);
-  document.getElementById('grid-layout-details')?.addEventListener('toggle', report);
-  report();
-});
-
-document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.icon-choice-details[data-select]').forEach(details => {
     const select = document.getElementById(details.dataset.select);
     const buttons = [...details.querySelectorAll('[data-value]')];
@@ -23,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
       select.value = button.dataset.value;
       select.dispatchEvent(new Event('change', {bubbles:true}));
       sync();
-      details.open = false;
+      details.open = button.dataset.value === 'glass' && details.contains(document.getElementById('glass-controls'));
     }));
     select.addEventListener('change', sync);
     details.addEventListener('toggle', sync);
@@ -38,21 +26,21 @@ document.addEventListener('DOMContentLoaded', () => {
 // General first, Shortcuts second, and Recall only when the extension is present.
 document.addEventListener('DOMContentLoaded', () => {
   const nav=document.querySelector('.settings-tabs'), area=document.querySelector('.settings-pages');
-  const all=[...nav.querySelectorAll('[role=tab]')],dots=[...document.querySelectorAll('.page-dots i')];
+  const all=[...nav.querySelectorAll('[role=tab]')];
   const available=()=>all.filter(tab=>!tab.hidden);
   let active=all[0],start=null;
   function show(tab,animate=true) {
     const tabs=available();if(!tabs.includes(tab))tab=tabs[0];if(!tab)return;
+    if(tab!==active)document.dispatchEvent(new Event('ntpure-settings-leave'));
     const previous=all.indexOf(active),index=tabs.indexOf(tab);active=tab;
-    all.forEach((t,i)=>{
+    all.forEach(t=>{
       const selected=t===tab;t.setAttribute('aria-selected',String(selected));t.tabIndex=selected?0:-1;
       const panel=document.getElementById(t.getAttribute('aria-controls'));panel.hidden=!selected;
-      if(dots[i]){dots[i].hidden=t.hidden;dots[i].classList.toggle('active',selected);}
     });
     nav.style.setProperty('--tab-count',String(tabs.length));nav.style.setProperty('--tab-index',String(index));
     const panel=document.getElementById(tab.getAttribute('aria-controls'));
     if(animate&&document.documentElement.dataset.ntpureReduceEffects!=='true'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)panel.animate?.([{opacity:.35,transform:`translateX(${all.indexOf(tab)>previous?22:-22}px)`},{opacity:1,transform:'translateX(0)'}],{duration:180,easing:'ease-out'});
-    if(animate)window.scrollTo(0,0);
+    if(animate){area.scrollTop=0;window.scrollTo(0,0);}
   }
   all.forEach(tab=>{
     tab.addEventListener('click',()=>show(tab));
@@ -67,49 +55,30 @@ document.addEventListener('DOMContentLoaded', () => {
     const observer=new MutationObserver(()=>show(active,false));
     all.forEach(tab=>observer.observe(tab,{attributes:true,attributeFilter:['hidden']}));
   }
-  area.addEventListener('touchstart',e=>{start=null;if(e.touches.length!==1||e.target.closest('input,select,button,label,summary,iframe'))return;start={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});
-  area.addEventListener('touchcancel',()=>start=null,{passive:true});
-  area.addEventListener('touchend',e=>{if(!start)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;start=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5){const tabs=available(),i=tabs.indexOf(active);show(tabs[Math.max(0,Math.min(tabs.length-1,i+(dx<0?1:-1)))]);}}, {passive:true});
+  // Keep the browser's vertical scrolling and native editing gestures.
+  function begin(e){
+    start=null;
+    if(e.touches.length!==1||e.target.closest('input,select,textarea,iframe,[contenteditable],label:has(input[type=range])'))return;
+    start=e.touches[0];
+  }
+  function finish(e){
+    const first=start;start=null;
+    if(!first||e.touches.length)return;
+    const end=e.changedTouches[0];if(end.identifier!==first.identifier)return;
+    const dx=end.clientX-first.clientX,dy=end.clientY-first.clientY;
+    if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy)*1.5)return;
+    if(e.cancelable)e.preventDefault();
+    const tabs=available(),next=tabs[tabs.indexOf(active)+(dx<0?1:-1)];
+    if(next)show(next);
+  }
+  for(const region of [nav,area]){
+    region.addEventListener('touchstart',begin,{passive:true});
+    region.addEventListener('touchcancel',()=>{start=null;},{passive:true});
+    region.addEventListener('touchend',finish,{passive:false});
+  }
   show(active,false);
   document.documentElement.dataset.ntpureTabsBound="true";
-});
-
-// Discover the extension through an authorised, inert extension-origin probe.
-// No public-page storage access and no browsing statistics are exchanged.
-document.addEventListener('DOMContentLoaded',()=>{
- const tab=document.getElementById('tab-sense'),panel=document.getElementById('page-sense'),slot=document.getElementById('sense-frame-slot');
- if(!tab||!panel||!slot||window===window.top)return;
- const origin='chrome-extension://alneclhfofpbbhjjkahmemkojoichibj';
- let dashboard=null,probe=null,status=null;
- function mount(){
-  if(panel.hidden||tab.hidden||dashboard)return;
-  dashboard=document.createElement('iframe');
-  dashboard.title='NTPure Recall settings';dashboard.src=origin+'/dashboard.html#tab';
-  dashboard.referrerPolicy='no-referrer';dashboard.style.height='340px';
-  status=document.createElement('p');status.textContent='Opening Recall…';status.setAttribute('role','status');slot.append(status,dashboard);
-  setTimeout(()=>{if(status)status.textContent='Recall could not connect. Check the NTPure extension is enabled and reload the New Tab page.';},8000);
- }
- function reveal(){tab.hidden=false;mount();}
- window.addEventListener('message',event=>{
-  if(event.origin!==origin)return;
-  if(probe&&event.source===probe.contentWindow&&event.data?.type==='sense-present-v1'){
-   reveal();probe.remove();probe=null;return;
-  }
-  if(!dashboard||event.source!==dashboard.contentWindow)return;
-  if(event.data?.type==='sense-content-height'&&Number.isFinite(event.data.height)&&event.data.height>0){dashboard.style.height=Math.min(25000,Math.max(120,Math.ceil(event.data.height)))+'px';if(status){status.remove();status=null;}}
-  else if(event.data?.type==='sense-close-dashboard')document.getElementById('tab-general')?.click();
- });
- if(typeof MutationObserver==='function')new MutationObserver(mount).observe(panel,{attributes:true,attributeFilter:['hidden']});
- tab.addEventListener('click',()=>queueMicrotask(mount));
- // Existing extension/content-script detection is a fallback. This probe does
- // not rely on a script running inside the settings iframe.
- if(tab.hidden){
-  probe=document.createElement('iframe');probe.title='NTPure extension detection';probe.hidden=true;
-  probe.style.display='none';probe.referrerPolicy='no-referrer';probe.src=origin+'/sense-presence.html';
-  document.body.append(probe);
-  setTimeout(()=>{if(probe){probe.remove();probe=null;}},8000);
- }
- mount();
+  document.documentElement.dataset.ntpureRecallTabs="1";
 });
 
 // Escape in the same-origin settings iframe dismisses its topmost disclosure,

@@ -34,8 +34,35 @@ function savePreference(key,value,continuous=false){
 }
 window.addEventListener("pagehide",flushPreferences);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)flushPreferences();});
+// Use the former page indicator space for all temporary confirmations.
+let feedbackFade,feedbackEnd,feedbackText='';
+function resetFeedback(){
+  clearTimeout(feedbackFade);clearTimeout(feedbackEnd);
+  status.classList.remove('fading');
+  if(status.textContent===feedbackText)status.textContent='';
+  feedbackText='';
+}
+function settingsFeedback(node,text,temporary=true){
+  node.textContent=temporary?'':text;
+  if(temporary&&text)setStatus(text);
+}
+function showFeedback(text,temporary){
+  resetFeedback();
+  status.textContent=text;
+  if(!temporary||!text)return;
+  feedbackText=text;
+  feedbackFade=setTimeout(()=>{
+    if(status.textContent===text)status.classList.add('fading');
+  },2820);
+  feedbackEnd=setTimeout(resetFeedback,3000);
+}
+function clearSettingsFeedback(){
+  flushPreferences();
+  resetFeedback();
+}
+document.addEventListener('ntpure-settings-leave',clearSettingsFeedback);
 function setStatus(message, isError = false) {
-  status.textContent = message;
+  showFeedback(message,!isError);
   status.classList.toggle("error", isError);
   const general=document.getElementById("general-status");if(general){general.hidden=!isError;general.textContent=isError?message:"";}
 }
@@ -82,9 +109,7 @@ function readSites() {
   return Array(TOTAL_SLOTS).fill(null);
 }
 let backupBusy=false;
-async function exportBackup() {
-  if(backupBusy||NTPureThemes.busy||!flushPreferences())return;backupBusy=true;
-  try {
+async function buildBackup() {
   const backup = { app: "NTPure", backupVersion: 3, exportedAt: new Date().toISOString(), shortcuts: readSites(), preferences: readPreferences(), menuTheme: localStorage.getItem("ntpure-menu-theme")==="light"?"light":"dark", reduceVisualEffects: localStorage.getItem("ntpure-reduce-effects")==="true", wallpaper: JSON.parse(localStorage.getItem(WALLPAPER_KEY) || "null") };
   backup.themes = await NTPureThemes.all();
   // Refuse oversized exports before building one large formatted JSON string.
@@ -93,6 +118,12 @@ async function exportBackup() {
     estimate+=JSON.stringify(value).length;
     if(estimate>NTPURE_MAX_BACKUP_BYTES)throw Error("Backup is too large. Remove unused saved themes before exporting.");
   }
+  return backup;
+}
+async function exportBackup() {
+  if(backupBusy||NTPureThemes.busy||!flushPreferences())return;backupBusy=true;
+  try{
+  const backup=await buildBackup();
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
   if(blob.size>NTPURE_MAX_BACKUP_BYTES)throw Error("Backup is too large to restore safely. Remove unused saved themes before exporting.");
   const url = URL.createObjectURL(blob);
@@ -168,16 +199,11 @@ async function validateBackupImages(restored){
   for(const theme of restored.themes||[])await image(theme.wallpaper?JSON.parse(theme.wallpaper).image:null);
   for(const site of restored.shortcuts)for(const item of site?.type==="folder"?site.items:[site])await image(item?.iconData,NTPURE_MAX_ICON_PIXELS);
 }
-backupInput.addEventListener("change", async () => {
-  const file = backupInput.files && backupInput.files[0];
-  if (!file || backupBusy || NTPureThemes.busy || !flushPreferences()) return;
-  backupBusy=true;
-  try {
-    if(file.size>NTPURE_MAX_BACKUP_BYTES)throw Error("Backup exceeds the 64 MiB safe import limit.");
-    const data = JSON.parse(await file.text());
+async function restoreBackupData(data,ask=true){
+  if(data?.backupVersion===4)throw Error("This backup includes Recall. Open NTPure with a compatible extension in a normal tab to restore it.");
     const restored = validateBackup(data);
     await validateBackupImages(restored);
-    if (!window.confirm("Restore this NTPure backup? Your current shortcuts, preferences and wallpaper will be replaced." + (restored.themes!==undefined ? " Your saved themes will also be replaced." : " Existing saved themes will be kept."))) { setStatus("Restore cancelled."); return; }
+    if (ask && !window.confirm("Restore this NTPure backup? Your current shortcuts, preferences and wallpaper will be replaced." + (restored.themes!==undefined ? " Your saved themes will also be replaced." : " Existing saved themes will be kept."))) { setStatus("Restore cancelled."); return false; }
     const changes = [[STORAGE_KEY, JSON.stringify(restored.shortcuts)],
       [SETTINGS_KEY, JSON.stringify(restored.preferences)],
       [WALLPAPER_KEY, restored.wallpaper ? JSON.stringify(restored.wallpaper) : null]];
@@ -200,17 +226,49 @@ backupInput.addEventListener("change", async () => {
     syncIconSize(restored.preferences.iconSize);
     labelsToggle.checked = restored.preferences.showLabels;
     iconStyleSelect.value = restored.preferences.iconStyle;
-    syncGlass(); syncAdvanced(); syncGroups(); window.dispatchEvent(new Event("ntpure-wallpaper-restored")); setStatus("Backup restored successfully.");
-  } catch (err) { setStatus(err.message || "Could not read that backup file.", true); } finally {backupBusy=false;}
+    syncGlass(); syncAdvanced(); syncGroups(); window.dispatchEvent(new Event("ntpure-wallpaper-restored")); if(ask)setStatus("Backup restored successfully.");
+    return true;
+}
+backupInput.addEventListener("change", async () => {
+  const file = backupInput.files && backupInput.files[0];
+  if(!file||backupBusy||NTPureThemes.busy||!flushPreferences())return;
+  backupBusy=true;
+  try{
+    if(file.size>NTPURE_MAX_BACKUP_BYTES)throw Error("Backup exceeds the 64 MiB safe import limit.");
+    await restoreBackupData(JSON.parse(await file.text()));
+  }catch(err){setStatus(err.message||"Could not read that backup file.",true);}
+  finally{backupBusy=false;}
 });
-
+// A privileged extension frame handles the combined file. Only the normal
+// website configuration is exchanged here, never the Recall section.
+document.documentElement.dataset.ntpureBackupBridge='1';
+window.addEventListener('message', async event=>{
+  const frame=document.getElementById('ntpure-recall-backup');
+  if(!frame||event.source!==frame.contentWindow||!event.origin.startsWith('chrome-extension://')||
+     event.origin!=='chrome-extension://'+new URL(frame.src).host)return;
+  const m=event.data;
+  if(m?.type==='ntpure-backup-site-status'&&typeof m.message==='string'&&m.message.length<=500){setStatus(m.message,m.error===true);return;}
+  if(!m||!['ntpure-backup-site-export','ntpure-backup-site-restore'].includes(m.type)||typeof m.id!=='string'||m.id.length>100)return;
+  const reply=value=>event.source.postMessage({type:'ntpure-backup-site-result',id:m.id,...value},event.origin);
+  if(backupBusy||NTPureThemes.busy||!flushPreferences()){reply({ok:false,error:'Settings are busy. Please try again.'});return;}
+  backupBusy=true;
+  try{
+    if(m.type==='ntpure-backup-site-export')reply({ok:true,backup:await buildBackup()});
+    else{
+      await restoreBackupData(m.backup,false);
+      reply({ok:true});
+    }
+  }catch(err){setStatus(err.message||'Backup failed.',true);reply({ok:false,error:err.message||'Backup failed.'});}
+  finally{backupBusy=false;}
+});
+ 
 // Switch the parent New Tab Page into shortcut editing mode.
 document.getElementById('edit-shortcuts').addEventListener('click', () => {
   if (window.parent !== window) {
     window.parent.postMessage({type:'ntpam-edit-shortcuts'}, location.origin);
-    setStatus('Tap a shortcut to edit it, then select Done.');
+    clearSettingsFeedback();
   } else {
-    setStatus('Open Settings from the New Tab Page to edit shortcuts.', true);
+    setStatus('Open Settings from the New Tab Page to organise shortcuts.', true);
   }
 });
 

@@ -4,14 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#000000">
-  <meta name="application-version" content="3.5">
+  <meta name="application-version" content="3.5.3">
+  <link rel="canonical" href="https://ntpure.app/">
   <title>NTPure</title>
-  <link rel="stylesheet" href="style.css?v=350-r14">
-  <link rel="stylesheet" href="menu-appearance.css?v=350-r14"><link rel="stylesheet" href="menu-components.css?v=350-r14">
-  <script src="menu-appearance.js?v=350-r14" defer></script>
-  <script src="groups.js?v=350-r14" defer></script><script src="preferences.js?v=350-r14" defer></script>
-  <script src="storage-commit.js?v=350-r14" defer></script>
-  <script src="script.js?v=350-r14" defer></script>
+  <link rel="stylesheet" href="style.css?v=353-6">
+  <link rel="stylesheet" href="shortcut-editor.css?v=352-1">
+  <link rel="stylesheet" href="menu-appearance.css?v=353-4"><link rel="stylesheet" href="menu-components.css?v=352-5">
+  <script src="menu-appearance.js?v=353-4" defer></script>
+  <script src="groups.js?v=352-1" defer></script><script src="preferences.js?v=352-1" defer></script>
+  <script src="storage-commit.js?v=352-1" defer></script>
+  <script src="script.js?v=353-5" defer></script>
 </head>
 <body>
   <div id="wallpaper-layer" aria-hidden="true"></div>
@@ -21,9 +23,9 @@
       <div class="clock-date" id="clock-date"></div>
     </section>
 
-    <div id="edit-mode-bar" class="edit-mode-bar" hidden><span>Editing shortcuts — tap an icon to edit</span><button id="finish-editing" type="button">Done</button></div>
+    <div id="edit-mode-bar" class="edit-mode-bar" hidden><span>Hold &amp; drag to rearrange</span><button id="finish-editing" type="button">Done</button></div>
     <div class="shortcuts" id="shortcuts"></div><nav id="page-dots" aria-label="Shortcut pages" hidden></nav>
-    <button type="button" class="settings-handle-trigger" id="open-settings" aria-label="Open settings" aria-controls="settings-sheet" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#A0A0A0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l-1.91 1.91A1.65 1.65 0 0 0 16 18.4a1.65 1.65 0 0 0-1 1.51V21H9v-1.09A1.65 1.65 0 0 0 8 18.4a1.65 1.65 0 0 0-1.82.33l-1.91-1.91A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H2v-4h1.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l1.91-1.91A1.65 1.65 0 0 0 8 5.6a1.65 1.65 0 0 0 1-1.51V3h6v1.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l1.91 1.91A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H22v4h-1.09A1.65 1.65 0 0 0 19.4 15Z"/></svg></button>
+    <button type="button" class="settings-handle-trigger" id="open-settings" aria-label="Open settings" aria-controls="settings-sheet" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 100 100" fill="none" stroke-width="15" stroke-linejoin="miter" stroke-miterlimit="3" aria-hidden="true"><path d="M23 80V20L77 80V20" stroke="currentColor"/></svg></button>
   </main>
 
 
@@ -31,9 +33,9 @@
   <section class="settings-sheet" id="settings-sheet" role="dialog" aria-modal="true" aria-label="NTPure settings" aria-hidden="true" inert>
     <div class="sheet-brand"><svg width="32" height="32" role="img" aria-label="NTPure" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><rect x="8" y="8" width="144" height="144" rx="32" fill="#080a0f"/><path d="M43 116 V44 H57 L103 98 V44 H118 V116 H103 L58 62 V116Z" fill="#fff"/><rect x="103" y="44" width="15" height="35" fill="#1755d1"/><circle cx="130" cy="116" r="5" fill="#1755d1"/></svg></div>
     <button class="sheet-close" id="close-settings" aria-label="Close settings">×</button>
-    <iframe id="settings-frame" title="NTPure settings" data-src="settings.html?panel=1&v=350-r14"></iframe>
+    <iframe id="settings-frame" data-recall-tabs="1" title="NTPure settings" data-src="settings.html?panel=1&v=353-5"></iframe>
   </section>
-  <script src="sheet.js?v=350-r14" defer></script>
+  <script src="sheet.js?v=353-5" defer></script>
   <div class="modal-overlay" id="modal" hidden>
     <section class="modal" role="dialog"
       aria-modal="true" aria-labelledby="modal-title">
@@ -77,7 +79,7 @@
           <small>Images are resized locally to 96 × 96 pixels for storage and backups.</small>
         </div>
         <div id="shortcut-group-wrap" hidden><label for="shortcut-group-trigger">Shortcut group</label><input type="hidden" id="shortcut-group"><div class="icon-source-picker" id="shortcut-group-picker"><button type="button" class="ntp-picker-trigger" id="shortcut-group-trigger" aria-controls="shortcut-group-menu" aria-haspopup="listbox" aria-expanded="false"></button><div id="shortcut-group-menu" class="ntp-picker-menu" role="listbox" hidden></div></div></div>
-        <div class="icon-preview-row"><span>Preview</span><button type="button" id="refresh-icon">Refresh icon</button><img id="icon-preview" alt="Icon preview"></div>
+        <div class="icon-preview-row"><span id="preview-label">Preview</span><button type="button" id="refresh-icon">Refresh icon</button><img id="icon-preview" alt="Icon preview"><button type="button" id="change-icon" hidden>Change image</button></div>
         <div class="adaptive-editor"><label for="tile-auto"><input type="checkbox" id="tile-auto" checked> Automatic tile background</label><label for="tile-color">Custom tile colour</label><input type="color" id="tile-color" value="#25262b" disabled><small>Used with Full Tiles.</small></div><p class="form-error" id="form-error"></p>
 
         <div class="modal-actions">

@@ -9,11 +9,11 @@ function syncWallpaper(){
  try{const stored=JSON.parse(localStorage.getItem(KEY));hasImage=typeof stored?.image==='string'&&!!stored.image;}catch{}
  document.getElementById("adjust-wallpaper").disabled=!hasImage;
 }
-function removeWallpaper(){try{localStorage.removeItem(KEY);syncWallpaper();window.parent.postMessage({type:'ntpam-wallpaper-updated'},location.origin);status.textContent='Background saved.';}catch{status.textContent='Unable to remove wallpaper.';}}
+function removeWallpaper(){try{localStorage.removeItem(KEY);syncWallpaper();window.parent.postMessage({type:'ntpam-wallpaper-updated'},location.origin);settingsFeedback(status,'Background saved.');}catch{status.textContent='Unable to remove wallpaper.';}}
 function openAdjustment(image){if(parent!==window){parent.postMessage({type:"ntpure-preview-wallpaper",image},location.origin);return true;}status.textContent='Open settings from your New Tab page to preview and save wallpaper.';return false;}
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.source!==parent||e.data?.type!=='ntpure-wallpaper-result')return;
- syncWallpaper();status.textContent=e.data.status==='saved'?'Wallpaper saved.':e.data.status==='cancelled'?'Wallpaper change cancelled.':'Unable to preview this wallpaper.';
+ syncWallpaper();settingsFeedback(status,e.data.status==='saved'?'Wallpaper saved.':e.data.status==='cancelled'?'Wallpaper change cancelled.':'Unable to preview this wallpaper.',e.data.status!=='error');
 });
 window.addEventListener("ntpure-wallpaper-restored",syncWallpaper);
 window.addEventListener("storage",e=>{if(e.key===KEY||e.key===null)syncWallpaper();});

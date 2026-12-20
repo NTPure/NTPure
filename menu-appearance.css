@@ -17,10 +17,7 @@
  html[data-ntpure-settings] body{max-width:100%;padding:10px 24px 16px;font-size:17px}
  html[data-ntpure-settings] body.panel-mode{max-width:100%;padding:8px 24px 16px}
  html[data-ntpure-settings] .settings-tabs button{font-size:18px;min-height:52px}
- html[data-ntpure-settings] .settings-pages h2,
- html[data-ntpure-settings] .settings-pages .setting-row strong,
- html[data-ntpure-settings] .settings-pages .grid-heading b,
- html[data-ntpure-settings] #page-shortcuts label[for=icon-size]{font-size:18px!important}
+ html[data-ntpure-settings]{--settings-title-size:18px}
  html[data-ntpure-settings] .settings-pages small,
  html[data-ntpure-settings] .grid-choice-label,
  html[data-ntpure-settings] .grid-position-ends,
@@ -39,10 +36,7 @@
 }
 @media(min-width:850px){
  html[data-ntpure-settings] body.panel-mode{padding-inline:32px}
- html[data-ntpure-settings] .settings-pages h2,
- html[data-ntpure-settings] .settings-pages .setting-row strong,
- html[data-ntpure-settings] .settings-pages .grid-heading b,
- html[data-ntpure-settings] #page-shortcuts label[for=icon-size]{font-size:20px!important}
+ html[data-ntpure-settings]{--settings-title-size:20px}
  html[data-ntpure-settings] .settings-pages button,
  html[data-ntpure-settings] .wallpaper-upload-label{min-height:52px!important;font-size:17px!important}
 }
@@ -57,8 +51,10 @@ html[data-ntpure-menu-theme=light][data-ntpure-settings] :is(.settings-tabs butt
 html[data-ntpure-menu-theme=light][data-ntpure-settings] .settings-tabs button[aria-selected=true]{color:var(--menu-ink)!important}
 html[data-ntpure-menu-theme=light][data-ntpure-settings] .settings-tabs:after{background:var(--menu-accent)}
 html[data-ntpure-menu-theme=light][data-ntpure-settings] :is(.grid-layout-details,.dropdown-shell,.grid-layout-details summary,.grid-inner,.ntpure-display-card,.wallpaper-options,.clock-section,#control-colours,.backup){background:var(--menu-panel)!important;color:var(--menu-ink);border-color:var(--menu-line)!important}
-html[data-ntpure-menu-theme=light][data-ntpure-settings] :is(.grid-choice-button,.secondary,.primary,.wallpaper-upload-label,.group-setting-row input,.group-add-row input,.theme-controls input,.theme-controls select,.dropdown-shell select option,.colour-row input,.clock-colour-field input){background:var(--menu-field)!important;color:var(--menu-ink)!important;border-color:var(--menu-line)!important}
-html[data-ntpure-menu-theme=light][data-ntpure-settings] .grid-choice-button[aria-pressed=true]{background:var(--menu-selected)!important;color:var(--menu-ink)!important;border-color:var(--menu-accent)!important}
+/* Settings action/disclosure surfaces use one shade; inputs retain their field colour. */
+html[data-ntpure-menu-theme=light][data-ntpure-settings] :is(.grid-choice-button,.secondary,.primary,.wallpaper-upload-label){background:var(--menu-panel)!important;color:var(--menu-ink)!important;border-color:var(--menu-line)!important}
+html[data-ntpure-menu-theme=light][data-ntpure-settings] :is(.group-setting-row input,.group-add-row input,.theme-controls input,.theme-controls select,.dropdown-shell select option,.colour-row input,.clock-colour-field input){background:var(--menu-field)!important;color:var(--menu-ink)!important;border-color:var(--menu-line)!important}
+html[data-ntpure-menu-theme=light][data-ntpure-settings] :is(.grid-choice-button[aria-pressed=true],.primary:active:not(:disabled),.secondary:active:not(:disabled),.wallpaper-upload-label:active){background:var(--menu-selected)!important;color:var(--menu-ink)!important;border-color:var(--menu-accent)!important}
 html[data-ntpure-menu-theme=light][data-ntpure-settings] .page-dots i{background:#aebbd0}
 html[data-ntpure-menu-theme=light][data-ntpure-settings] .page-dots i.active{background:var(--menu-accent)}
 html[data-ntpure-menu-theme=light] .modal-overlay .modal,html[data-ntpure-menu-theme=light] .wall-adjust-tools{background:var(--menu-panel)!important;color:var(--menu-ink)!important;border-color:var(--menu-line)!important;color-scheme:light}
@@ -127,6 +123,7 @@ html[data-ntpure-reduce-effects=true] .wall-adjust-tools{background:var(--aux-pa
 @media(min-width:700px) and (min-height:500px){.modal-overlay .folder-panel{max-width:520px;padding:24px}.wall-adjust-tools{padding:20px}.wall-adjust-tools .wall-adjust-label,.wall-adjust-tools .wall-adjust-hint,.wall-adjust-tools output,.folder-panel button:not(.close-button):not(.ntp-picker-trigger):not([role=option]){font-size:16px}}
 
 /* Reduced effects retain the normal theme palette and remove rendering effects only. */
+html[data-ntpure-reduce-effects=true][data-ntpure-menu-theme=light][data-ntpure-settings]{--reduced-field:var(--menu-panel)}
 html[data-ntpure-reduce-effects=true][data-ntpure-settings] :is(.grid-layout-details summary,.dropdown-shell){background:var(--reduced-field)!important}
 html[data-ntpure-reduce-effects=true] :is(.sheet-backdrop,.ntpure-quick-menu,.ntpure-recall-sheet,.wall-adjust-tools,:is(#icon-source-menu,.ntp-picker-menu)){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html[data-ntpure-reduce-effects=true] :is(.modal-overlay .modal,.wall-adjust-tools,.ntpure-quick-menu,.ntpure-recall-sheet,:is(#icon-source-menu,.ntp-picker-menu)) :is(button,input,select){box-shadow:none!important;transition:none!important;animation:none!important}

@@ -31,14 +31,6 @@
     started=true;ready=null;
     frame.src=source;
   }
-  function setHeight(height) {
-    if (!Number.isFinite(height) || height <= 0) return;
-    panel.style.setProperty('--ntpam-sheet-height', Math.max(240, Math.ceil(height)+36)+'px');
-  }
-  function measure() {
-    const doc=settingsDocument();
-    if(doc?.body.offsetHeight>0)setHeight(doc.body.offsetHeight+6);
-  }
   function cancelPending() {
     pending=false;
     if(openTimer)clearTimeout(openTimer);
@@ -47,7 +39,7 @@
   }
   function reveal() {
     if(open||!visible()||document.querySelector('main')?.inert||!initialised()){cancelPending();return;}
-    cancelPending();measure();open=true;
+    cancelPending();open=true;
     backdrop.hidden=false;panel.inert=false;panel.setAttribute('aria-hidden','false');
     trigger.setAttribute('aria-expanded','true');
     requestAnimationFrame(()=>{if(open)panel.classList.add('is-open');});
@@ -56,6 +48,7 @@
   function closeSettings() {
     cancelPending();
     if(!open)return;
+    settingsDocument()?.dispatchEvent(new Event('ntpure-settings-leave'));
     open=false;panel.classList.remove('is-open');backdrop.hidden=true;panel.inert=true;
     panel.setAttribute('aria-hidden','true');trigger.setAttribute('aria-expanded','false');
     window.NTPureLayers?.leave(panel);
@@ -67,7 +60,7 @@
       settleTask=requestAnimationFrame(()=>{
         settleTask=0;
         if(initialised()!==doc)return;
-        ready=doc;measure();if(pending)reveal();
+        ready=doc;if(pending)reveal();
       });
     });
   }
@@ -119,7 +112,6 @@
     if(event.origin!==location.origin||event.source!==frame.contentWindow||!settingsDocument())return;
     const {type}=event.data||{};
     if(type==='ntpure-settings-ready-v1'){markReady();return;}
-    if(type==='ntpam-settings-height'&&Number.isFinite(event.data.height)){setHeight(event.data.height);return;}
     if(!initialised())return;
     if(type==='ntpure-adjust-wallpaper'||(type==='ntpure-preview-wallpaper'&&typeof event.data.image==='string')){
       const doc=initialised();

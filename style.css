@@ -319,14 +319,16 @@ main {
 .sheet-backdrop {position:fixed;inset:0;background:rgba(0,0,0,.64);z-index:40;}
 .sheet-backdrop[hidden] {display:none;}
 .settings-sheet {position:fixed!important;top:auto!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;
- height:min(var(--ntpam-sheet-height,650px),calc(100dvh - 2px))!important;max-height:calc(100dvh - 2px)!important;
+ height:calc(100dvh - max(18px,env(safe-area-inset-top,0px)))!important;max-height:calc(100dvh - 2px)!important;
  box-sizing:border-box;background:#050607;border-radius:22px 22px 0 0;border-top:1px solid #25313a;z-index:41;
- transform:translate3d(0,110%,0);transition:transform .24s ease,height .16s ease;box-shadow:0 -12px 36px #0009;overflow:hidden;}
+ transform:translate3d(0,110%,0);transition:transform .24s ease;box-shadow:0 -12px 36px #0009;overflow:hidden;}
 .settings-sheet.is-open {transform:translate3d(0,0,0);}
 .sheet-close {position:absolute;top:0!important;right:12px;z-index:3;background:transparent;color:#9aaab5;border:0;font-size:22px;width:34px;height:34px;cursor:pointer;}
 .settings-sheet iframe {display:block;width:100%;height:calc(100% - 32px)!important;margin-top:32px!important;border:0;background:#050607;overflow:auto;overflow-y:auto;}
 .sheet-handle-zone,.sheet-handle {display:none!important;}
 .settings-handle-trigger {position:fixed!important;top:auto!important;left:auto!important;right:9px!important;bottom:7px!important;transform:none!important;width:42px!important;height:42px!important;display:flex;align-items:center;justify-content:center;z-index:35!important;background:transparent!important;border:0!important;border-radius:50%;padding:0;cursor:pointer;color:#777!important;touch-action:manipulation!important;}
+#open-settings { -webkit-tap-highlight-color:transparent; }
+#open-settings:active, #open-settings:focus:not(:focus-visible) { outline:none; box-shadow:none; }
 .settings-handle-trigger:focus-visible {outline:2px solid #888;outline-offset:-3px;border-radius:10px;}
 .settings-handle-trigger svg {display:block;flex:none;color:#a0a0a0!important;stroke:#a0a0a0!important;width:12px;height:12px;}
 
@@ -381,7 +383,7 @@ main {position:relative;z-index:1;}
 @media(max-width:380px){.edit-mode-bar{font-size:12px;gap:6px;padding:4px 6px;}}
 
 /* Edit prompt anchored to the first row, not the top of the viewport. */
-body.shortcut-edit-mode #edit-mode-bar {
+body:not(.grouped-layout).shortcut-edit-mode #edit-mode-bar {
   position:fixed !important;
   top:var(--edit-prompt-top, 46dvh) !important;
   bottom:auto !important;
@@ -545,12 +547,13 @@ main{touch-action:pan-y}
 .grouped-layout .slot,.grouped-layout .shortcuts.hide-labels .slot{font-family:inherit;border:0;background:transparent;padding:0;min-height:44px;gap:3px;touch-action:pan-y!important;}
 .grouped-layout .slot:disabled{opacity:.35;cursor:default;}
 .grouped-layout .slot:focus-visible{outline:2px solid #729aff;outline-offset:2px;border-radius:8px;}
-.grouped-layout .edit-mode-bar{position:sticky;top:0;z-index:3;background:#101827;border-radius:12px;margin:0 auto;max-width:900px;width:100%;}
-.grouped-layout .edit-mode-bar[hidden]{display:none;}
+/* The edit prompt and grid share the same flex space and bottom/centre anchor.
+   Sticky only matters when a long grouped page actually scrolls. */
+.grouped-layout .edit-mode-bar{position:sticky;top:0;left:auto;transform:none;z-index:3;flex:none;margin:auto auto 0;max-width:100%;width:max-content;}
+.grouped-layout.shortcut-edit-mode .shortcuts{margin-top:0;}
 .grouped-layout .label{color:#ddd;text-shadow:0 1px 3px #000;}
 /* Short landscape/split-screen: keep editor controls accessible. */
 .modal-overlay .modal{max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain;}
-body.grouped-layout.shortcut-edit-mode #edit-mode-bar{position:sticky!important;top:0!important;left:auto!important;right:auto!important;transform:none!important;margin:0 auto!important;white-space:normal;}
 html:has(body.grouped-layout){overscroll-behavior-y:contain;}
 
 /* 3.3 responsive layout: retain mobile portrait, constrain wide screens. */
@@ -559,7 +562,7 @@ html:has(body.grouped-layout){overscroll-behavior-y:contain;}
 .sheet-close{width:44px;height:44px;top:0!important;right:7px}
 @media (min-width:650px){
   body:not(.grouped-layout) .shortcuts{left:0;right:0;margin-inline:auto;max-width:var(--wide-grid-width,480px);}
-  .settings-sheet{max-width:640px;margin-inline:auto;}
+  .settings-sheet{max-width:640px;margin-inline:auto;height:min(92dvh,48rem)!important;}
 }
 @media (min-width:900px) and (min-height:500px){
   .grouped-layout .shortcuts{margin:auto;}
@@ -579,3 +582,34 @@ html:has(body.grouped-layout){overscroll-behavior-y:contain;}
 /* Quiet feedback for a rare cold opening; no extra animation or layout. */
 #open-settings[aria-busy=true] svg{opacity:.65}
 @media(prefers-reduced-motion:reduce){#settings-sheet{transition:none!important}}
+
+#change-icon{font:inherit;font-weight:600;min-height:40px;padding:6px 14px;background:var(--aux-field,#101827);color:var(--aux-ink,#f2f2f2);border:1px solid var(--aux-line,#34558c);border-radius:9px}
+.icon-preview-row [hidden]{display:none!important}
+
+/* Organise keeps normal taps, with drag limited to occupied tiles. */
+#shortcuts .slot img{-webkit-user-drag:none;pointer-events:none}
+body.shortcut-edit-mode main #shortcuts .slot:not(.empty){touch-action:none!important}
+body.shortcut-edit-mode #shortcuts .slot:not(.empty)>.icon{outline-offset:-1px}
+body .move-copy{position:fixed!important;pointer-events:none!important;z-index:100;opacity:.94;margin:0;border:none;background:none;padding:0;will-change:transform}
+body .move-copy *{pointer-events:none}
+#shortcuts .slot.dragging{opacity:.22}
+body.shortcut-edit-mode #shortcuts .slot.drag-ready:not(.empty)>.icon,
+body.shortcut-edit-mode #shortcuts .slot.swap-target>.icon{outline:2px solid #86afff!important;outline-offset:0!important}
+body.shortcut-edit-mode #shortcuts .slot.join-target>.icon{outline:3px solid #60e6ab!important}
+#finish-editing{min-height:36px;min-width:56px}
+#edit-mode-bar{z-index:16}
+
+/* Keep long presses on editor buttons out of Android text selection. */
+#modal button { -webkit-user-select:none; user-select:none; }
+
+/* Transparent hit target while a held shortcut opens its editor. */
+body.shortcut-press::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: auto;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}

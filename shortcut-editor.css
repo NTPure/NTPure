@@ -1,0 +1,61 @@
+/* NTPure — theme the existing add/edit shortcut dialog only.
+   All hosted controls, events, and persistence remain unchanged. */
+#modal > .modal {
+  background: #101827;
+  border-color: #34558c;
+  color: #f2f2f2;
+}
+#modal .modal-header .close-button {
+  background: #1b2b49;
+  color: #c4cddc;
+  border: 1px solid #34558c;
+}
+#modal .modal input:not([type="checkbox"]) {
+  background: #0d1420;
+  border-color: #34558c;
+  color: #f2f2f2;
+}
+#modal .modal input:not([type="checkbox"]):focus {
+  border-color: #729aff;
+}
+#modal .modal input::placeholder {
+  color: #8994a5;
+}
+#modal #tile-auto {
+  accent-color: #729aff;
+}
+#modal .add-type button[aria-pressed="true"],
+#modal .modal-actions .save-button {
+  background: #1b2b49;
+  border: 1px solid #729aff;
+  color: #fff;
+}
+#modal #refresh-icon,
+#modal .modal-actions .cancel-button,
+#modal .add-type button:not([aria-pressed="true"]) {
+  background: #101827;
+  border: 1px solid #34558c;
+  color: #f2f2f2;
+}
+#modal .modal-actions .remove-button {
+  background: #351818;
+  border: 1px solid #78434b;
+  color: #ff8888;
+}
+#modal button:focus-visible,
+#modal input:focus-visible {
+  outline: 2px solid #729aff;
+  outline-offset: 2px;
+}
+
+/* Dialog titles share the Recall title typography. */
+#modal .modal-header h2,
+#folder-overlay .modal-header h2 {
+  font-family: system-ui, sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+
+html[data-ntpure-menu-theme=light] #modal #tile-auto{accent-color:#2758a8}
