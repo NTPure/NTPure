@@ -41,25 +41,25 @@ Current version: **3.5.3**
 
 ## Screenshots
 
-The first two screenshots show NTPure 3.5.3. The remaining screenshots illustrate features from earlier versions.
+General, Shortcuts, Recall and Add to grid show NTPure 3.5.3. The remaining screenshots illustrate features from earlier versions.
+
+<p align="center">
+  <a href="images/readme-353-general.webp"><img src="images/readme-353-general.webp" alt="General settings in dark mode" width="48%"></a>
+  <a href="images/readme-353-shortcuts.webp"><img src="images/readme-353-shortcuts.webp" alt="Shortcuts settings and optional Recall backup in light mode" width="48%"></a>
+</p>
+<p align="center"><sub>General settings (dark) · Shortcuts and backup (light)</sub></p>
 
 <p align="center">
   <a href="images/readme-353-recall.webp"><img src="images/readme-353-recall.webp" alt="Recall tab in dark mode with saved reading positions" width="48%"></a>
-  <a href="images/readme-353-shortcuts.webp"><img src="images/readme-353-shortcuts.webp" alt="Shortcuts settings and optional Recall backup in light mode" width="48%"></a>
-</p>
-<p align="center"><sub>Recall (dark) · Shortcuts and backup (light)</sub></p>
-
-<p align="center">
-  <a href="images/readme-331-recall.webp"><img src="images/readme-331-recall.webp" alt="Recall with the page actions menu open" width="48%"></a>
   <a href="images/readme-331-grouped-grid.webp"><img src="images/readme-331-grouped-grid.webp" alt="Grouped shortcut settings in light mode" width="48%"></a>
 </p>
-<p align="center"><sub>Recall page actions · Grouped shortcuts (light)</sub></p>
+<p align="center"><sub>Recall (dark) · Grouped shortcuts (light)</sub></p>
 
 <p align="center">
-  <a href="images/readme-331-editor.webp"><img src="images/readme-331-editor.webp" alt="Shortcut editor" width="48%"></a>
+  <a href="images/readme-353-add-to-grid.webp"><img src="images/readme-353-add-to-grid.webp" alt="Add to grid panel for shortcuts and folders in light mode" width="48%"></a>
   <a href="images/readme-icon-styles.webp"><img src="images/readme-icon-styles.webp" alt="NTPure's three icon styles" width="48%"></a>
 </p>
-<p align="center"><sub>Shortcut editor · Icon styles</sub></p>
+<p align="center"><sub>Add to grid (light) · Icon styles</sub></p>
 
 ## <img src="images/ntpure-recall-logo.png" alt="" width="28" height="28"> NTPure-Recall
 
