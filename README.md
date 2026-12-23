@@ -32,6 +32,14 @@ Current version: **3.5.3**
 - **Improved reading-position restoration** — Existing saved positions remain available even when a page subsequently becomes a shortcut.
 - **Performance and stability** — Improved resource management, menu responsiveness and compatibility across phones and tablets.
 
+## Known Browser Compatibility Issue
+
+When using the Minimal Toolbar option in certain Chromium-based Android browsers, the New Tab (+) button may intermittently disappear.
+
+Tapping the tab counter restores the button. However, we recommend using the Standard Toolbar until the underlying browser issue is resolved.
+
+This appears to be a browser-related issue rather than an issue with NTPure.
+
 ## Make it yours
 
 - **Shortcuts:** Choose a grid with 4–6 columns, 1–3 rows and up to five swipeable pages, or organise your websites into labelled groups. Adjust spacing and vertical position, create folders and rearrange shortcuts.
