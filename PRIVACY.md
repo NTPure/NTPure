@@ -24,7 +24,11 @@ The extension uses tabs, idle and storage permissions to identify foreground pag
 
 ## Bookmark import and incognito preferences
 
-Bookmark import requests optional read access to browser bookmarks when you choose to use the feature. Bookmark titles, URLs and folder paths are read locally for selection. Selected bookmarks are transferred to the official NTPure page to create shortcuts in local website storage. NTPure does not modify or delete browser bookmarks or upload a bookmark collection. Shortcut icon requests may disclose domains as described below. Bookmark import is unavailable in incognito.
+Bookmark importing is optional. When you grant permission and choose to read your browser bookmarks, the extension temporarily makes the titles, URLs and folder paths of all your bookmarks available to the official NTPure page within your browser so you can select which ones to import.
+
+Only successfully imported bookmarks are saved as NTPure shortcuts. Your bookmark collection is not uploaded to NTPure servers. Original browser bookmarks are never modified or deleted.
+
+Shortcut icon requests may disclose domains to external favicon providers, as described below. Bookmark importing is unavailable in incognito mode.
 
 When incognito extension access is enabled and a normal NTPure tab is open, NTPure can mirror normal shortcuts, folders, wallpaper, themes and appearance preferences into an incognito tab. This is a read-only, normal-to-private transfer; no persistent preference snapshot is created by the extension for this purpose. NTPure menus and Recall are unavailable in incognito, and private browsing activity is not recorded by Recall.
 
