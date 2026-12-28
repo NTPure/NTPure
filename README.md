@@ -62,31 +62,31 @@ NTPure is designed for fast, efficient everyday browsing, not as a replacement f
 
 ## Screenshots
 
-New screenshots show NTPure 3.5.4 in BareBrowser.
+NTPure 3.5.4 in BareBrowser, with a light-background comparison of the three icon styles.
 
 <p align="center">
-  <a href="images/readme-354-themes.webp"><img src="images/readme-354-themes.webp" alt="Themes menu (light)" width="48%"></a>
+  <a href="images/readme-354-general.webp"><img src="images/readme-354-general.webp" alt="General settings (light)" width="48%"></a>
+  <a href="images/readme-354-standard-full-tiles.webp"><img src="images/readme-354-standard-full-tiles.webp" alt="Standard shortcuts — Full Tiles (AMOLED)" width="48%"></a>
+</p>
+<p align="center"><sub>General settings (light) · Standard shortcuts — Full Tiles (AMOLED)</sub></p>
+
+<p align="center">
   <a href="images/readme-354-shortcuts.webp"><img src="images/readme-354-shortcuts.webp" alt="Shortcuts settings (dark)" width="48%"></a>
-</p>
-<p align="center"><sub>Themes menu (light) · Shortcuts settings (dark)</sub></p>
-
-<p align="center">
   <a href="images/readme-354-group-import.webp"><img src="images/readme-354-group-import.webp" alt="Import bookmarks into a new group (light)" width="48%"></a>
-  <a href="images/readme-354-recall.webp"><img src="images/readme-354-recall.webp" alt="Recall (dark)" width="48%"></a>
 </p>
-<p align="center"><sub>Import bookmarks into a new group (light) · Recall (dark)</sub></p>
+<p align="center"><sub>Shortcuts settings (dark) · Import bookmarks into a new group (light)</sub></p>
 
 <p align="center">
   <a href="images/readme-354-edit-shortcut.webp"><img src="images/readme-354-edit-shortcut.webp" alt="Edit shortcut (light)" width="48%"></a>
-  <a href="images/readme-354-incognito.webp"><img src="images/readme-354-incognito.webp" alt="Incognito shortcuts in BareBrowser" width="48%"></a>
+  <a href="images/readme-354-recall.webp"><img src="images/readme-354-recall.webp" alt="Recall (dark)" width="48%"></a>
 </p>
-<p align="center"><sub>Edit shortcut (light) · Incognito shortcuts in BareBrowser</sub></p>
+<p align="center"><sub>Edit shortcut (light) · Recall (dark)</sub></p>
 
 <p align="center">
-  <a href="images/readme-354-grouped-smoked.webp"><img src="images/readme-354-grouped-smoked.webp" alt="Grouped shortcuts (AMOLED, Smoked Crystal)" width="48%"></a>
-  <a href="https://raw.githubusercontent.com/NTPure/NTPure/main/images/readme-icon-styles.webp"><img src="https://raw.githubusercontent.com/NTPure/NTPure/main/images/readme-icon-styles.webp" alt="Icon styles" width="48%"></a>
+  <a href="images/readme-354-grouped-production.webp"><img src="images/readme-354-grouped-production.webp" alt="Grouped shortcuts — Smoked Crystal (AMOLED)" width="48%"></a>
+  <a href="images/readme-icon-styles-light.webp"><img src="images/readme-icon-styles-light.webp" alt="Icon style comparison (light background)" width="48%"></a>
 </p>
-<p align="center"><sub>Grouped shortcuts (AMOLED, Smoked Crystal) · Icon styles</sub></p>
+<p align="center"><sub>Grouped shortcuts — Smoked Crystal (AMOLED) · Icon style comparison (light background)</sub></p>
 
 ## <img src="https://raw.githubusercontent.com/NTPure/NTPure/main/images/ntpure-recall-logo.png" alt="" width="28" height="28"> NTPure-Recall
 
