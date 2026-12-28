@@ -65,10 +65,10 @@ NTPure is designed for fast, efficient everyday browsing, not as a replacement f
 New screenshots show NTPure 3.5.4 in BareBrowser.
 
 <p align="center">
-  <a href="images/readme-354-general.webp"><img src="images/readme-354-general.webp" alt="General settings (light)" width="48%"></a>
+  <a href="images/readme-354-themes.webp"><img src="images/readme-354-themes.webp" alt="Themes menu (light)" width="48%"></a>
   <a href="images/readme-354-shortcuts.webp"><img src="images/readme-354-shortcuts.webp" alt="Shortcuts settings (dark)" width="48%"></a>
 </p>
-<p align="center"><sub>General settings (light) · Shortcuts settings (dark)</sub></p>
+<p align="center"><sub>Themes menu (light) · Shortcuts settings (dark)</sub></p>
 
 <p align="center">
   <a href="images/readme-354-group-import.webp"><img src="images/readme-354-group-import.webp" alt="Import bookmarks into a new group (light)" width="48%"></a>
@@ -83,10 +83,10 @@ New screenshots show NTPure 3.5.4 in BareBrowser.
 <p align="center"><sub>Edit shortcut (light) · Incognito shortcuts in BareBrowser</sub></p>
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/NTPure/NTPure/main/images/readme-331-grouped-grid.webp"><img src="https://raw.githubusercontent.com/NTPure/NTPure/main/images/readme-331-grouped-grid.webp" alt="Grouped shortcuts" width="48%"></a>
+  <a href="images/readme-354-grouped-smoked.webp"><img src="images/readme-354-grouped-smoked.webp" alt="Grouped shortcuts (AMOLED, Smoked Crystal)" width="48%"></a>
   <a href="https://raw.githubusercontent.com/NTPure/NTPure/main/images/readme-icon-styles.webp"><img src="https://raw.githubusercontent.com/NTPure/NTPure/main/images/readme-icon-styles.webp" alt="Icon styles" width="48%"></a>
 </p>
-<p align="center"><sub>Grouped shortcuts · Icon styles</sub></p>
+<p align="center"><sub>Grouped shortcuts (AMOLED, Smoked Crystal) · Icon styles</sub></p>
 
 ## <img src="https://raw.githubusercontent.com/NTPure/NTPure/main/images/ntpure-recall-logo.png" alt="" width="28" height="28"> NTPure-Recall
 
