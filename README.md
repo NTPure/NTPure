@@ -14,6 +14,9 @@ No extra search bar or unnecessary widgets. Just your shortcuts and the features
 
 Current version: **3.5.4**
 
+> [!IMPORTANT]
+> [BareBrowser 2.3.0](https://github.com/BareBrowser/bare-browser/releases/tag/v2.3.0) introduced an adaptive toolbar. NTPure 3.5.4 has not yet been tested with this toolbar.
+
 ## What's new in 3.5.4
 
 - **Incognito support** — mirror your normal new tab preferences in private browsing, without enabling management menus or Recall.
@@ -74,10 +77,10 @@ New screenshots show NTPure 3.5.4 in BareBrowser.
 <p align="center"><sub>Import bookmarks into a new group (light) · Recall (dark)</sub></p>
 
 <p align="center">
-  <a href="images/readme-354-edit-shortcut.webp"><img src="images/readme-354-edit-shortcut.webp" alt="Edit shortcut (dark)" width="48%"></a>
+  <a href="images/readme-354-edit-shortcut.webp"><img src="images/readme-354-edit-shortcut.webp" alt="Edit shortcut (light)" width="48%"></a>
   <a href="images/readme-354-incognito.webp"><img src="images/readme-354-incognito.webp" alt="Incognito shortcuts in BareBrowser" width="48%"></a>
 </p>
-<p align="center"><sub>Edit shortcut (dark) · Incognito shortcuts in BareBrowser</sub></p>
+<p align="center"><sub>Edit shortcut (light) · Incognito shortcuts in BareBrowser</sub></p>
 
 <p align="center">
   <a href="https://raw.githubusercontent.com/NTPure/NTPure/main/images/readme-331-grouped-grid.webp"><img src="https://raw.githubusercontent.com/NTPure/NTPure/main/images/readme-331-grouped-grid.webp" alt="Grouped shortcuts" width="48%"></a>
