@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NTPure</title><link rel="stylesheet" href="action.css"><link rel="stylesheet" href="menu-components.css"></head>
+<body>
+<header><img src="icons/header-ntpure.svg" alt="" width="28" height="28"><strong>NTPure</strong><span id="version"></span></header>
+<form id="destination-form" hidden>
+<fieldset id="destination-panel" disabled>
+<legend>New Tab Page URL</legend>
+<div class="destination-dropdown">
+<button id="destination-trigger" type="button" aria-expanded="false" aria-controls="destination-choices" disabled><span id="destination-value">NTPure.app</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+<div id="destination-choices" class="destination-choices" hidden>
+<label class="destination-choice"><input type="radio" name="destination-mode" value="app"><span>NTPure.app</span></label>
+<label class="destination-choice"><input type="radio" name="destination-mode" value="custom"><span>Custom URL</span></label>
+</div>
+</div>
+<label id="custom-label" for="custom-url" hidden>Website address</label>
+<input id="custom-url" type="url" placeholder="https://example.com" maxlength="4096" autocomplete="off" spellcheck="false" inputmode="url" hidden disabled>
+<p id="custom-note" hidden>Settings, Shortcuts and Recall remain on NTPure.app.</p>
+<button id="save-destination" type="submit" hidden disabled>Save</button>
+</fieldset>
+</form>
+<main aria-label="NTPure menu" hidden>
+<button id="general" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Z"/><path d="m10.3 2-.6 2.4a8 8 0 0 0-1.6.9l-2.3-.7L3.4 8.3l1.7 1.8a7 7 0 0 0 0 1.8l-1.7 1.8 2.4 4.1 2.3-.7a8 8 0 0 0 1.6.9l.6 2.4h4.4l.6-2.4a8 8 0 0 0 1.6-.9l2.3.7 2.4-4.1-1.7-1.8a7 7 0 0 0 0-1.8l1.7-1.8-2.4-3.7-2.3.7a8 8 0 0 0-1.6-.9L14.7 2z"/></svg><span>Settings</span></button>
+<button id="shortcuts" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Shortcuts</span></button>
+<button id="recall" type="button" disabled><img src="icons/recall.svg" width="24" height="24" alt=""><span>Recall</span></button>
+</main>
+
+<button id="details" class="details" type="button" hidden disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>View extension details</span></button>
+<p id="status" role="status" hidden></p>
+<script src="destination.js"></script><script src="management-context.js"></script><script src="toolbar-appearance.js"></script><script src="action.js"></script>
+</body></html>

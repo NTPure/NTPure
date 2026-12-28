@@ -59,3 +59,90 @@
 
 
 html[data-ntpure-menu-theme=light] #modal #tile-auto{accent-color:#2758a8}
+
+/* Edit Shortcut uses four equally balanced actions; Add remains unchanged. */
+#modal .editor-header-actions{display:flex;align-items:center;gap:6px}
+#modal .editor-header-actions .close-button{width:44px;height:44px;display:grid;place-items:center;padding:0;flex:none}
+#modal .editor-header-actions svg{width:21px;height:21px}
+#shortcut-form .modal-actions:has(#share-shortcut:not([hidden])) button{flex:1 1 0;min-width:0;padding-inline:3px}
+
+#modal :is(#duplicate-shortcut,#share-shortcut)[hidden]{display:none!important}
+
+/* Grouped editor only: recover 12 CSS px without reducing touch targets. */
+#modal:has(#shortcut-group-wrap:not([hidden])) .modal-header{margin-bottom:19px}
+#modal:has(#shortcut-group-wrap:not([hidden])) .modal-actions{margin-top:19px}
+
+/* The Full Tiles controls were inheriting the 48px text-input box and
+   baseline alignment. Give the checkbox its own geometry and a full-row
+   labelled touch target; keep the colour control and explanation. */
+#modal .adaptive-editor label[for="tile-auto"]{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  margin:0;
+}
+#modal .adaptive-editor #tile-auto{
+  flex:none;
+  width:18px;
+  height:18px;
+  margin:0;
+  padding:0;
+}
+/* Full Tiles adds two controls to the otherwise approved editor. Recover
+   the excess inter-row space rather than shrinking any field or button.
+   Folder creation, other icon styles and the open-picker layout are exempt. */
+#modal:has(#shortcut-form:not([hidden]) .adaptive-editor:not([hidden])):not(:has(.ntp-picker-menu:not([hidden]))) .modal-header{margin-bottom:12px}
+#modal:has(#shortcut-form:not([hidden]) .adaptive-editor:not([hidden])):not(:has(.ntp-picker-menu:not([hidden]))) .add-type{margin-bottom:10px}
+#modal:has(#shortcut-form:not([hidden]) .adaptive-editor:not([hidden])):not(:has(.ntp-picker-menu:not([hidden]))) #shortcut-form label:not([for="tile-auto"]){margin:8px 0 4px}
+#modal:not(:has(.ntp-picker-menu:not([hidden]))) #shortcut-form:has(.adaptive-editor:not([hidden])) .icon-source-picker{margin-block:0 8px}
+#modal:not(:has(.ntp-picker-menu:not([hidden]))) #shortcut-form:has(.adaptive-editor:not([hidden])) .icon-preview-row{margin:2px 0 4px}
+#modal #shortcut-form .adaptive-editor{margin:4px 0 0}
+#modal:not(:has(.ntp-picker-menu:not([hidden]))) #shortcut-form:has(.adaptive-editor:not([hidden])) .modal-actions{margin-top:12px}
+
+/* The preview stays in the existing 48px slot, but Full Tiles shows the
+   same real tile geometry as the grid rather than a circular mask that
+   conceals white corners. Empty/fallback slots remain unchanged. */
+#modal .icon-preview-slot.icon.adaptive-tile{width:48px;height:48px}
+#modal .icon-preview-slot.adaptive-tile > #icon-preview{border-radius:0;background:transparent}
+#modal .icon-preview-slot.adaptive-tile:has(#icon-preview[hidden]){background:transparent}
+#modal .icon-preview-slot.adaptive-tile:has(#icon-preview[hidden])::after{display:none}
+
+/* Recover vertical padding on ordinary short phone viewports; keep the
+   horizontal dimensions, all touch targets, and the existing scroll limit. */
+@media(max-height:820px){
+  #modal:has(#shortcut-form:not([hidden]) .adaptive-editor:not([hidden])):not(:has(.ntp-picker-menu:not([hidden]))) > .modal{padding-block:16px}
+}
+
+/* Short landscape tablets: share rows with labels, keeping the full-height
+   controls, action row and existing scroll fallback for expanded content. */
+@media (orientation:landscape) and (min-width:700px) and (min-height:500px) and (max-height:640px) {
+  #modal:has(#shortcut-form:not([hidden])) > .modal {
+    padding-block:10px!important;
+    .modal-header, .add-type {margin-bottom:6px!important}
+    #shortcut-form {
+      display:grid;
+      grid-template-columns:8rem minmax(0,1fr);
+      align-items:center;
+      gap:6px 10px;
+      .icon-source-picker, .icon-preview-row, .adaptive-editor, .modal-actions {margin-block:0}
+      #shortcut-group-wrap:not([hidden]) {
+        display:grid;
+        grid-template-columns:8rem minmax(0,1fr);
+        column-gap:10px;
+        align-items:center;
+      }
+      > :is(#shortcut-group-wrap, #icon-upload-wrap, .icon-preview-row, .adaptive-editor, .form-error, .modal-actions) {grid-column:1 / -1}
+      .adaptive-editor:not([hidden]) {
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        column-gap:10px;
+        label[for="tile-auto"] {grid-row:1 / 3}
+        label[for="tile-color"] {grid-column:2;grid-row:1;margin:0!important}
+        small {grid-column:1;grid-row:3}
+        #tile-color {grid-column:2;grid-row:2 / 4}
+      }
+      .form-error:empty {display:none}
+    }
+  }
+}

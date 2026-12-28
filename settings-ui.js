@@ -31,7 +31,18 @@ document.addEventListener('DOMContentLoaded', () => {
   let active=all[0],start=null;
   function show(tab,animate=true) {
     const tabs=available();if(!tabs.includes(tab))tab=tabs[0];if(!tab)return;
-    if(tab!==active)document.dispatchEvent(new Event('ntpure-settings-leave'));
+    const switched=tab!==active;
+    if(switched){
+      document.dispatchEvent(new Event('ntpure-settings-leave'));
+      // Close settings disclosures while the panels are hidden. Never touch
+      // Recall's own state or reset presentation on a same-tab observer update.
+      for(const t of [active,tab]){
+        if(t.id==='tab-recall')continue;
+        const page=document.getElementById(t.getAttribute('aria-controls'));
+        page.hidden=true;
+        for(const details of page.querySelectorAll('details[open]'))details.open=false;
+      }
+    }
     const previous=all.indexOf(active),index=tabs.indexOf(tab);active=tab;
     all.forEach(t=>{
       const selected=t===tab;t.setAttribute('aria-selected',String(selected));t.tabIndex=selected?0:-1;
@@ -39,8 +50,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     nav.style.setProperty('--tab-count',String(tabs.length));nav.style.setProperty('--tab-index',String(index));
     const panel=document.getElementById(tab.getAttribute('aria-controls'));
-    if(animate&&document.documentElement.dataset.ntpureReduceEffects!=='true'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)panel.animate?.([{opacity:.35,transform:`translateX(${all.indexOf(tab)>previous?22:-22}px)`},{opacity:1,transform:'translateX(0)'}],{duration:180,easing:'ease-out'});
-    if(animate){area.scrollTop=0;window.scrollTo(0,0);}
+    if(animate&&switched&&tab.id!=='tab-recall'&&document.documentElement.dataset.ntpureReduceEffects!=='true'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)panel.animate?.([{opacity:.35,transform:`translateX(${all.indexOf(tab)>previous?22:-22}px)`},{opacity:1,transform:'translateX(0)'}],{duration:180,easing:'ease-out'});
+    if(switched){area.scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'instant'});}
+    document.dispatchEvent(new Event('ntpure-settings-enter'));
   }
   all.forEach(tab=>{
     tab.addEventListener('click',()=>show(tab));
@@ -76,6 +88,16 @@ document.addEventListener('DOMContentLoaded', () => {
     region.addEventListener('touchcancel',()=>{start=null;},{passive:true});
     region.addEventListener('touchend',finish,{passive:false});
   }
+  // Only actual clicks on collapsed native disclosures trigger auto-scroll.
+  area.addEventListener('click',e=>{
+    const summary=e.target.closest('summary'),details=summary?.parentElement;
+    if(!e.isTrusted||!details||details.open||!details.matches('details'))return;
+    requestAnimationFrame(()=>{if(details.open)NTPureReveal(details,summary,document.body.classList.contains('panel-mode')?area:null);});
+  });
+  area.addEventListener('ntpure-reveal-expanded',e=>{
+    const panel=e.target;
+    if(panel.matches('details[open],section.backup')&&!panel.closest('[hidden]'))NTPureReveal(panel,panel.firstElementChild,document.body.classList.contains('panel-mode')?area:null);
+  });
   show(active,false);
   document.documentElement.dataset.ntpureTabsBound="true";
   document.documentElement.dataset.ntpureRecallTabs="1";

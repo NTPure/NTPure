@@ -1,0 +1,26 @@
+/* The toolbar entry focuses the dialog itself, not its close button. */
+#settings-sheet[data-ntpure-toolbar-dialog]:focus{
+ outline:none;
+}
+/* Initial pointer focus lands on noninteractive containers, not on N or a
+   Quick Access action. Visible focus on actual keyboard targets is unchanged. */
+main[data-ntpure-toolbar-return-focus=true]:focus,
+.ntpure-quick-menu[tabindex="-1"]:focus{
+ outline:none!important;box-shadow:none!important;
+}
+
+
+/* The N remains transparent for touch/mouse, including focus restored after
+   closing Recall or Settings. Do not suppress keyboard focus. */
+#open-settings{-webkit-tap-highlight-color:transparent!important;}
+#open-settings:active,
+#open-settings:focus:not(:focus-visible),
+#open-settings[data-ntpure-pointer-focus]:focus{
+ background:transparent!important;outline:none!important;box-shadow:none!important;
+}
+
+/* Reuse the site's own backdrop, including reduced effects. The site's
+   pointerdown and Escape handlers continue to cancel pending requests. */
+main:has(#open-settings[aria-busy="true"]) + #sheet-backdrop[hidden]:has(+ #settings-sheet[data-ntpure-toolbar-request]) {
+  display:block!important;
+}

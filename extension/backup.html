@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NTPure backup &amp; restore</title>
+<link rel="stylesheet" href="menu-appearance.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="backup.css"><link rel="stylesheet" href="menu-components.css">
+</head>
+<body data-backup="true" hidden>
+ <div id="include-option" hidden>
+  <label class="backup-check"><input type="checkbox" id="include-recall"> <span>Include Recall</span></label>
+  <div id="scope-option" hidden>
+   <details id="scope-picker" class="quick-access-details">
+    <summary aria-label="Recall backup selection"><span id="scope-label">Pinned pages only</span><svg class="quick-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <div class="quick-access-choices" role="group" aria-label="Recall backup scope">
+     <button type="button" data-scope="pinned" aria-pressed="true">Pinned pages only</button>
+     <button type="button" data-scope="all" aria-pressed="false">All Recall data</button>
+    </div>
+   </details>
+   <p class="backup-hint">Includes saved reading positions. Keep this backup private.</p>
+  </div>
+ </div>
+ <div class="backup-actions">
+  <button type="button" id="export-backup">Export</button>
+  <button type="button" id="choose-backup">Restore</button>
+ </div>
+ <input id="backup-file" type="file" accept="application/json,.json,text/plain,.txt" hidden>
+ <div id="restore-confirm" class="backup-confirm" hidden>
+  <strong>Restore backup?</strong>
+  <p id="restore-summary"></p>
+  <div class="backup-actions">
+   <button type="button" id="cancel-restore">Cancel</button>
+   <button type="button" id="accept-restore">Restore</button>
+  </div>
+ </div>
+ <p id="backup-status" role="status" hidden></p>
+ <script src="share.js"></script><script src="backup.js"></script>
+</body>
+</html>

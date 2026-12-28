@@ -1,0 +1,120 @@
+{
+  "manifest_version": 3,
+  "name": "NTPure – Custom New Tab Page",
+  "short_name": "NTPure",
+  "version": "3.5.4",
+  "description": "Minimalist customisable New Tab Page with optional private page recall.",
+  "author": "JT26~",
+  "homepage_url": "https://ntpure.app/",
+  "chrome_url_overrides": {
+    "newtab": "launcher.html"
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "version_name": "3.5.4",
+  "action": {
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    },
+    "default_title": "NTPure",
+    "default_popup": "action.html"
+  },
+  "permissions": [
+    "tabs",
+    "idle",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://ntpure.app/",
+        "https://ntpure.app/index.html",
+        "https://ntpure.app/?*",
+        "https://ntpure.app/index.html?*",
+        "https://ntpure.app/settings.html",
+        "https://ntpure.app/settings.html?*"
+      ],
+      "js": [
+        "destination.js",
+        "groups.js",
+        "preferences.js",
+        "private-sync.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "https://ntpure.app/",
+        "https://ntpure.app/index.html",
+        "https://ntpure.app/?*",
+        "https://ntpure.app/index.html?*"
+      ],
+      "js": [
+        "destination.js",
+        "menu-appearance.js",
+        "settings-brand.js",
+        "bridge.js"
+      ],
+      "run_at": "document_idle",
+      "css": [
+        "shortcut-editor.css",
+        "menu-appearance.css",
+        "toolbar-focus.css",
+        "menu-components.css"
+      ]
+    },
+    {
+      "matches": [
+        "https://ntpure.app/settings.html",
+        "https://ntpure.app/settings.html?*"
+      ],
+      "js": [
+        "destination.js",
+        "menu-appearance.js",
+        "settings-brand.js",
+        "settings-integration.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true,
+      "css": [
+        "menu-appearance.css",
+        "toolbar-focus.css",
+        "menu-components.css"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "dashboard.html",
+        "sense-presence.html",
+        "backup.html",
+        "bookmarks.html"
+      ],
+      "matches": [
+        "https://ntpure.app/*"
+      ]
+    }
+  ],
+  "incognito": "spanning",
+  "optional_permissions": [
+    "scripting",
+    "bookmarks"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuwVJfe7YE6uTYQXsNNuehSJNBTX4xN7PumqZaLXhkjiHy7E+q1XzdEfYqbM6veDrUg0MTchNo6U/YZ6sCds2v+vqhY85EXHbPDWyI6eZWxGf+YYvQGGAWpKaENFcZq99AbZp0kM+TY9xA7B0+rUNEc9+srIyuXwlhwEkn5CM3hUW8uIOXNkqkqDEORJbYJaqTrflS04KCvJHz7qCtBIVeOVcVwQw43xOZz5tiRSJGfH9CpOL1zQ10ldU89G+jp2obmpnawgYJsQFu5mb20yYeC8NKAMlcaKLMtdjvqop3dUnnukbcKB6JYxA+Vjj+cZDaWGMBKMNYXlGolQx+b4vTwIDAQAB"
+}

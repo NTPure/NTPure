@@ -1,5 +1,6 @@
 "use strict";
 (() => {
+  if(NTPureViewStore.privateView)return;
   const trigger = document.getElementById('open-settings');
   const panel = document.getElementById('settings-sheet');
   const backdrop = document.getElementById('sheet-backdrop');
@@ -42,6 +43,7 @@
     cancelPending();open=true;
     backdrop.hidden=false;panel.inert=false;panel.setAttribute('aria-hidden','false');
     trigger.setAttribute('aria-expanded','true');
+    settingsDocument()?.dispatchEvent(new Event('ntpure-settings-enter'));
     requestAnimationFrame(()=>{if(open)panel.classList.add('is-open');});
     window.NTPureLayers?.enter(panel,closeButton,closeSettings);
   }

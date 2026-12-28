@@ -27,3 +27,29 @@ cogSize: Number.isFinite(Number(saved.cogSize)) ? Math.max(12,Math.min(32,Math.r
 cogColor: /^#[0-9a-f]{6}$/i.test(saved.cogColor || "") ? saved.cogColor : "#a0a0a0"
   };
 }
+
+// Existing incomplete preferences and older backups retain their historical
+// defaults. Only an uninitialised configuration uses RC7's fresh defaults.
+function initialNtpPreferences(storage) {
+  const key="ntp-am-settings-v1";
+  const existingKeys=[key,"amoled-ntp-shortcuts-v2","ntp-am-wallpaper-v1","ntpure-menu-theme","ntpure-reduce-effects"];
+  let raw=null,established=false;
+  try{
+    raw=storage.getItem(key);
+    established=existingKeys.some(k=>{const v=storage.getItem(k);return v!==null&&!(k==="ntpure-menu-theme"&&v==="system");});
+  }catch{}
+  let saved=null;
+  try{saved=JSON.parse(raw);}catch{}
+  const prefs=normalizeNtpPreferences(established?(saved||{}):{showClock:false,gridColumns:5,iconSize:48,iconStyle:"adaptive",gapX:14});
+  return {prefs,established,raw};
+}
+function initialiseNtpPreferences(storage){
+  const {prefs,established,raw}=initialNtpPreferences(storage);
+  try{
+    // Record the implicit menu mode before seeding settings, so a fresh
+    // install remains System after the first preference write.
+    if(storage.getItem("ntpure-menu-theme")===null)storage.setItem("ntpure-menu-theme",established?"dark":"system");
+    if(raw===null)storage.setItem("ntp-am-settings-v1",JSON.stringify(prefs));
+  }catch{} // Storage may be unavailable; rendering retains the existing fallback.
+  return prefs;
+}

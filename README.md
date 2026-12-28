@@ -1,4 +1,4 @@
-# <img src="images/ntpure-logo.png" alt="" width="36" height="36"> NTPure
+# <img src="https://raw.githubusercontent.com/NTPure/NTPure/main/images/ntpure-logo.png" alt="" width="36" height="36"> NTPure
 
 **P.A.L.M. — Practical · Adaptable · Lightweight · Minimalist**
 
@@ -12,64 +12,79 @@ No extra search bar or unnecessary widgets. Just your shortcuts and the features
 
 **[NTPure.app](https://ntpure.app/)** — the official home of NTPure.
 
-Current version: **3.5.3**
+Current version: **3.5.4**
 
-> [!WARNING]
-> **Using the old Slim5hady68 address? Back up before updating.**
->
-> Since version 3.5.1, the former built-in address automatically migrates to NTPure.app. Shortcuts, wallpapers, themes and preferences remain associated with the original website address and must be transferred using a backup.
->
-> Existing valid custom URLs are preserved.
->
-> If the old page is still open, keep that tab open and don't refresh it. Export your backup from **Settings → Shortcuts → Backup & restore** before updating.
+## What's new in 3.5.4
 
-## What's new in 3.5.3
+- **Incognito support** — mirror your normal new tab preferences in private browsing, without enabling management menus or Recall.
+- **Import browser bookmarks** — select favourites and import them directly into Standard shortcuts or a named group.
+- **Menu optimisation** — reorganised General and Shortcuts settings, collapsible sections, consistent menu heights, stationary headers and footers, scrolling when needed and swipe navigation between General, Shortcuts and Recall.
+- **Appearance** — System, Dark and Light menu modes, plus reduced visual effects for solid backdrops, flat controls and reduced motion.
+- **Shortcut editing** — duplicate an existing shortcut using the overlapping-squares button, edit the independent copy and save it. Share shortcut URLs directly from the editor.
+- **Folder management** — select multiple shortcuts to move out or remove, or dissolve a folder while retaining its shortcuts.
+- **Recall** — share individual pages and confirm removal without deleting browser history.
 
-- **Unified menus** — General, Shortcuts and Recall now share a consistent menu layout, with swipe navigation between them.
-- **Simplified settings** — Related controls are grouped into expandable sections for a cleaner, more organised experience.
-- **Improved Recall filtering** — Saved shortcut addresses are excluded from new automatic Recall entries, while deeper pages remain eligible and pinned pages are preserved.
-- **Recall backup and restore** — Optionally include all eligible Recall data or pinned pages only, including saved reading positions.
-- **Improved reading-position restoration** — Existing saved positions remain available even when a page subsequently becomes a shortcut.
-- **Performance and stability** — Improved resource management, menu responsiveness and compatibility across phones and tablets.
+### Using NTPure in incognito (BareBrowser)
 
-## Known Browser Compatibility Issue
+1. Set your browser homepage to `https://ntpure.app/`.
+2. Enable incognito access for the NTPure extension in your browser's extension settings.
+3. Keep a normal NTPure tab open.
+4. Switch to incognito mode and tap the browser's **+** button.
+5. Tap the browser's **Homepage** (house) button to load NTPure.
 
-When using the Minimal Toolbar option in certain Chromium-based Android browsers, the New Tab (+) button may intermittently disappear.
+NTPure mirrors your normal new tab preferences, including shortcuts, folders, themes, wallpaper and appearance settings. All NTPure menus are disabled in incognito mode, with Settings and Recall available exclusively in normal browsing mode. Preference mirroring requires incognito extension access and an open normal NTPure tab. Private browsing activity is never recorded by NTPure.
 
-Tapping the tab counter restores the button. However, we recommend using the Standard Toolbar until the underlying browser issue is resolved.
+If preferences are unavailable, check that the extension has incognito access and that a normal NTPure tab remains open, then refresh the private page. If normal browsing cannot be verified, management menus remain unavailable.
 
-This appears to be a browser-related issue rather than an issue with NTPure.
+### Importing browser bookmarks
+
+1. In a normal NTPure tab, open **Shortcuts → Import bookmarks**.
+2. Tap **Read browser bookmarks** and grant bookmark access if prompted.
+3. Expand folders or search by title, URL or folder. Tick individual bookmarks or folders, or use **Select all**.
+4. In Standard layout, bookmarks go directly onto your new tab pages. In Grouped view, choose **Import to group** and select General, an existing group or **Create new group** and enter its name.
+5. Review the capacity preview and tap **Import selected**. Duplicates are skipped, and the latest import can be undone while its configuration remains unchanged. Your original browser bookmarks are never modified or deleted.
+
+Bookmark importing makes setting up NTPure quick and easy. Select your favourite browser bookmarks and import them directly into your Standard shortcut grid or a named group in Grouped view.
+
+When using Grouped view, you can select an existing group or create a new named group directly during importing.
+
+NTPure is designed for fast, efficient everyday browsing, not as a replacement for your browser's bookmark manager.
 
 ## Make it yours
 
 - **Shortcuts:** Choose a grid with 4–6 columns, 1–3 rows and up to five swipeable pages, or organise your websites into labelled groups. Adjust spacing and vertical position, create folders and rearrange shortcuts.
 - **Icons:** Choose Floating Icons, Smoked Crystal or Full Tiles. Adjust icon sizes, hide labels, choose a favicon source or upload custom artwork. Smoked Crystal features a custom rim colour and adjustable smoke intensity.
 - **Appearance:** Set a background colour or wallpaper with zoom, positioning and dimming. Add an optional clock and date, customise the settings icon and save your favourite appearances as themes.
-- **Menus:** Choose light or dark independently of the home screen, with an option to reduce visual effects.
+- **Menus:** Choose System, Dark or Light independently of the home screen, with an option to reduce visual effects.
 
 ## Screenshots
 
-General, Shortcuts, Recall and Add to grid show NTPure 3.5.3. The remaining screenshots illustrate features from earlier versions.
+New screenshots show NTPure 3.5.4 in BareBrowser. Existing Grouped layout and icon-style examples are retained.
 
 <p align="center">
-  <a href="images/readme-353-general.webp"><img src="images/readme-353-general.webp" alt="General settings in dark mode" width="48%"></a>
-  <a href="images/readme-353-shortcuts.webp"><img src="images/readme-353-shortcuts.webp" alt="Shortcuts settings and optional Recall backup in light mode" width="48%"></a>
+  <a href="images/readme-354-general.webp"><img src="images/readme-354-general.webp" alt="General settings (light)" width="48%"></a>
+  <a href="images/readme-354-shortcuts.webp"><img src="images/readme-354-shortcuts.webp" alt="Shortcuts settings (dark)" width="48%"></a>
 </p>
-<p align="center"><sub>General settings (dark) · Shortcuts and backup (light)</sub></p>
+<p align="center"><sub>General settings (light) · Shortcuts settings (dark)</sub></p>
 
 <p align="center">
-  <a href="images/readme-353-recall.webp"><img src="images/readme-353-recall.webp" alt="Recall tab in dark mode with saved reading positions" width="48%"></a>
-  <a href="images/readme-331-grouped-grid.webp"><img src="images/readme-331-grouped-grid.webp" alt="Grouped shortcut settings in light mode" width="48%"></a>
+  <a href="images/readme-354-recall.webp"><img src="images/readme-354-recall.webp" alt="Recall (dark)" width="48%"></a>
 </p>
-<p align="center"><sub>Recall (dark) · Grouped shortcuts (light)</sub></p>
+<p align="center"><sub>Recall (dark)</sub></p>
 
 <p align="center">
-  <a href="images/readme-353-add-to-grid.webp"><img src="images/readme-353-add-to-grid.webp" alt="Add to grid panel for shortcuts and folders in light mode" width="48%"></a>
-  <a href="images/readme-icon-styles.webp"><img src="images/readme-icon-styles.webp" alt="NTPure's three icon styles" width="48%"></a>
+  <a href="images/readme-354-edit-shortcut.webp"><img src="images/readme-354-edit-shortcut.webp" alt="Edit shortcut (dark)" width="48%"></a>
+  <a href="images/readme-354-incognito.webp"><img src="images/readme-354-incognito.webp" alt="Incognito shortcuts in BareBrowser" width="48%"></a>
 </p>
-<p align="center"><sub>Add to grid (light) · Icon styles</sub></p>
+<p align="center"><sub>Edit shortcut (dark) · Incognito shortcuts in BareBrowser</sub></p>
 
-## <img src="images/ntpure-recall-logo.png" alt="" width="28" height="28"> NTPure-Recall
+<p align="center">
+  <a href="https://raw.githubusercontent.com/NTPure/NTPure/main/images/readme-331-grouped-grid.webp"><img src="https://raw.githubusercontent.com/NTPure/NTPure/main/images/readme-331-grouped-grid.webp" alt="Grouped shortcuts (light)" width="48%"></a>
+  <a href="https://raw.githubusercontent.com/NTPure/NTPure/main/images/readme-icon-styles.webp"><img src="https://raw.githubusercontent.com/NTPure/NTPure/main/images/readme-icon-styles.webp" alt="Icon styles" width="48%"></a>
+</p>
+<p align="center"><sub>Grouped shortcuts (light) · Icon styles</sub></p>
+
+## <img src="https://raw.githubusercontent.com/NTPure/NTPure/main/images/ntpure-recall-logo.png" alt="" width="28" height="28"> NTPure-Recall
 
 **Pick up where you left off.**
 
@@ -125,6 +140,7 @@ If the original website is unavailable, use an existing backup where possible. O
 ## Editing and organising shortcuts
 
 - Tap **+** to add a shortcut or folder.
+- Limit: 24 shortcuts per folder.
 - Tap an existing shortcut to open its website.
 - Press and hold a shortcut to open its editor.
 
@@ -141,9 +157,9 @@ Switching between Standard and Grouped layouts preserves your original grid posi
 
 ## Backup and privacy
 
-Export a JSON backup from **Settings → Shortcuts → Backup & restore** to keep your shortcuts, folders, layouts, wallpapers, icons, preferences and saved themes safe.
+Export a JSON backup from **Settings → General → Backup & restore** to keep your shortcuts, folders, layouts, wallpapers, icons, preferences and saved themes safe.
 
-Restoring a backup replaces your current website configuration. Older configuration-only backups still work.
+Exported backups can be shared from your device’s file manager. Restoring a backup replaces your current website configuration. Older configuration-only backups still work.
 
 With Recall enabled in a normal tab, tick **Include Recall** and choose **Pinned pages only** or **All Recall data** to include saved pages and available reading positions. Restored Recall entries merge with eligible existing records. Restore can enable Recall after confirmation. Reading-position permissions must be granted separately. The JSON file is unencrypted and may contain private page titles and addresses. Keep it secure.
 
@@ -198,5 +214,5 @@ See [Branding Guidelines](BRANDING.md) for use of the NTPure name, logos and vis
 Developed by **JT26~**
 
 <p align="center">
-  <img src="images/jt26ai-logo.png" alt="JT26~" width="80">
+  <img src="https://raw.githubusercontent.com/NTPure/NTPure/main/images/jt26ai-logo.png" alt="JT26~" width="80">
 </p>

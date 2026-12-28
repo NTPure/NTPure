@@ -11,6 +11,15 @@ const NTPureGroups = Object.freeze({
     }
     return result;
   },
+  // Prepare a group without persisting it. Both the normal settings control
+  // and the bookmark importer use the existing name and group limits.
+  draft(value, groups) {
+    const name=String(value??"").trim(), existing=this.clean(groups);
+    if(!name||name.length>30||existing.length>=this.max-1)return null;
+    const id="g-"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+    if(existing.some(g=>g.id===id))return null;
+    return {id,name};
+  },
   list(value) { return [{id:"general",name:"General"}, ...this.clean(value)]; },
   id(site) { return typeof site?.groupId === "string" && /^g-[a-z0-9]{1,48}$/.test(site.groupId) ? {groupId:site.groupId} : {}; },
   groupOf(site, groups) { return this.list(groups).some(g=>g.id===site?.groupId) ? site.groupId : "general"; }

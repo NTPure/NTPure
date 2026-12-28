@@ -60,7 +60,7 @@ html[data-ntpure-menu-theme=light] .modal-overlay .icon-source-picker>:is(#icon-
  #modal > .modal:has(.ntp-picker-menu:not([hidden])){max-height:calc(100dvh - 24px);padding-block:12px}
  #modal .modal:has(.ntp-picker-menu:not([hidden])) .modal-header{margin-bottom:8px}
  #modal .modal:has(.ntp-picker-menu:not([hidden])) .add-type{margin-bottom:8px}
- #modal .modal:has(.ntp-picker-menu:not([hidden])) .add-type button{min-height:64px}
+ #modal .modal:has(.ntp-picker-menu:not([hidden])) .add-type button{min-height:59px}
  #modal .modal:has(.ntp-picker-menu:not([hidden])) label{margin-block:8px 4px}
  #modal .modal:has(.ntp-picker-menu:not([hidden])) .modal-actions{margin-top:8px}
 }
@@ -72,18 +72,33 @@ html[data-ntpure-menu-theme=light] .modal-overlay .icon-source-picker>:is(#icon-
 }
 
 /* Saved theme confirmation, centred over the complete sheet. */
-#theme-confirm{
+.ntp-confirm{
  box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(282px,calc(100% - 32px));
  max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:13px;
  border:1px solid var(--menu-line,#394963);border-radius:18px;
  color:var(--menu-ink,#f2f2f2);background:var(--menu-bg,#101114);
  font:15px/1.4 system-ui,sans-serif;text-align:left;
 }
-#theme-confirm::backdrop{background:rgba(0,0,0,.58)}
-#theme-confirm h2{margin:0 0 11px;font-size:16px;line-height:1.3;color:inherit;text-align:center;overflow-wrap:anywhere}
-#theme-confirm div{display:flex;gap:10px}
-#theme-confirm button{flex:1;min-height:44px;margin:0;padding:8px;border-radius:10px;
+.ntp-confirm::backdrop{background:rgba(0,0,0,.58)}
+.ntp-confirm h2{margin:0 0 11px;font-size:16px;line-height:1.3;color:inherit;text-align:center;overflow-wrap:anywhere}
+.ntp-confirm div{display:flex;gap:10px}
+.ntp-confirm p{margin:0 0 12px;overflow-wrap:anywhere;font-size:13px}
+.ntp-confirm button{flex:1;min-height:44px;margin:0;padding:8px;border-radius:10px;
  background:var(--menu-panel,#101827);color:inherit;border:1px solid var(--menu-line,#34558c);font:600 15px system-ui,sans-serif}
-#theme-confirm #theme-accept{color:#ffb5b5;background:#381e24;border-color:#a74c52}
-html[data-ntpure-menu-theme=light] #theme-confirm #theme-accept{color:#9f1628;background:#ffecee;border-color:#c57780}
-#theme-confirm button:focus-visible{outline:2px solid var(--menu-accent,#82a6ff);outline-offset:2px}
+.ntp-confirm .ntp-destructive{color:#ffb5b5;background:#381e24;border-color:#a74c52}
+html[data-ntpure-menu-theme=light] .ntp-confirm .ntp-destructive{color:#9f1628;background:#ffecee;border-color:#c57780}
+.ntp-confirm button:focus-visible{outline:2px solid var(--menu-accent,#82a6ff);outline-offset:2px}
+
+
+/* The shared select-backed picker uses the same palette in folders and settings. */
+.ntp-choice-picker{margin:5px 0 8px;color:var(--menu-ink);font:inherit;min-width:0}
+.ntp-choice-picker>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;padding:8px 12px;border:1px solid var(--menu-line);border-radius:9px;background:var(--menu-field);list-style:none;cursor:pointer;color:var(--menu-ink);font-size:14px}
+.ntp-choice-picker>summary::-webkit-details-marker{display:none}
+.ntp-choice-picker>summary::after{content:"";width:18px;height:18px;flex:none;background:var(--ntpure-chevron-image) center/18px no-repeat}
+.ntp-choice-picker[open]>summary::after{transform:rotate(180deg)}
+.ntp-choice-picker>summary span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ntp-choice-options{display:grid;gap:5px;padding:6px;border:1px solid var(--menu-line);border-radius:9px;margin-top:4px;background:var(--menu-panel);max-height:220px;overflow:auto}
+.ntp-choice-options button{width:100%;min-height:44px;margin:0;padding:8px;border:1px solid var(--menu-line);border-radius:8px;background:var(--menu-field);color:var(--menu-ink);font:inherit;text-align:left;overflow-wrap:anywhere}
+.ntp-choice-options button[aria-pressed=true]{background:var(--menu-selected);border-color:var(--menu-accent)}
+html[data-ntpure-reduce-effects=true] .ntp-confirm::backdrop{background:var(--reduced-backdrop)}
+html[data-ntpure-reduce-effects=true] :is(.ntp-confirm,.ntp-choice-picker,.ntp-choice-options) :is(button,summary){animation:none!important;transition:none!important;box-shadow:none!important;background-image:none!important}

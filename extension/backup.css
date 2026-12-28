@@ -1,0 +1,37 @@
+/* Match the hosted Backup & restore card and the existing Quick Access picker.
+ * Only the frame's content is drawn here; the hosted card owns its outer border. */
+html{background:transparent;color-scheme:dark}
+body[data-backup]{width:100%;max-width:100%;margin:0;padding:2px 1px;background:transparent;color:#f2f2f2;font:14px Arial,sans-serif}
+body[data-backup] [hidden],body[data-backup][hidden]{display:none!important}
+.backup-check{display:flex;align-items:center;gap:9px;min-height:42px;font-size:var(--settings-title-size,14px);font-weight:600;cursor:pointer}
+.backup-check input{width:20px;height:20px;margin:0;accent-color:#729aff;flex:none}
+#scope-picker{margin:0 0 7px}
+#scope-picker summary{min-height:40px;font:600 14px Arial,sans-serif}
+#scope-picker .quick-access-choices{padding:6px}
+#scope-picker .quick-chevron{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.backup-hint{font-size:12px;line-height:1.4;margin:0 0 9px;color:#c4cddc}
+.backup-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+body[data-backup] .backup-actions button{min-height:44px;width:100%;margin:0;padding:8px 5px;font:600 14px Arial,sans-serif;color:#f2f2f2;background:#101827;border:1px solid #34558c;border-radius:9px}
+body[data-backup] button:focus-visible,body[data-backup] input:focus-visible{outline:2px solid #729aff;outline-offset:2px}
+body[data-backup] button:disabled{opacity:.55;cursor:default}
+.backup-confirm{margin:8px 0 0;padding:10px;border:1px solid #34558c;border-radius:10px;background:#101827}
+.backup-confirm p{margin:6px 0;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+#backup-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+html[data-ntpure-menu-theme=light]{color-scheme:light}
+html[data-ntpure-menu-theme=light] body[data-backup]{color:#1b2734}
+html[data-ntpure-menu-theme=light] .backup-check input{accent-color:#285a9d}
+html[data-ntpure-menu-theme=light] .backup-hint{color:#49596b}
+html[data-ntpure-menu-theme=light] body[data-backup] .backup-actions button,html[data-ntpure-menu-theme=light] .backup-confirm{background:#eaf0f8;border-color:#8c9fb4;color:#1b2734}
+html[data-ntpure-menu-theme=light] #scope-picker .quick-access-choices{background:#f4f6fa;border-color:#8c9fb4}
+html[data-ntpure-menu-theme=light] #scope-picker .quick-access-choices button{background:#eaf0f8;border-color:#8c9fb4;color:#1b2734}
+html[data-ntpure-menu-theme=light] #scope-picker .quick-access-choices button[aria-pressed=true]{background:#cdddf4;border-color:#285a9d}
+html[data-ntpure-menu-theme=light] #scope-picker{color:#1b2734}
+@media(min-width:600px){body[data-backup],#scope-picker summary,body[data-backup] .backup-actions button{font-size:18px}.backup-hint,.backup-confirm p{font-size:15px}}
+
+#scope-picker .quick-chevron{width:18px;height:18px;stroke-width:1.6}
+body[data-backup] #read-bookmarks{grid-column:1/-1}
+
+/* The hosted disclosure owns the card surface in both appearances. */
+html:has(body[data-backup]),html[data-ntpure-menu-theme=light]:has(body[data-backup]),body[data-backup],html[data-ntpure-menu-theme=light] body[data-backup]{background:transparent!important}
+
+html[data-ntpure-reduce-effects=true] :is(button,input,summary,.backup-confirm){box-shadow:none!important;text-shadow:none!important;transition:none!important;animation:none!important;background-image:none!important}
